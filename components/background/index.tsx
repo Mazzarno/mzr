@@ -134,33 +134,22 @@ function Scene({ onShapesReady }: BackgroundProps) {
       mouse.y.set(y);
     };
 
-    const requestOrientationPermission = () => {
-      const doe = DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<"granted" | "denied">;
-      };
-
-      if (typeof doe.requestPermission === "function") {
-        doe
-          .requestPermission()
-          .then((permissionState) => {
-            if (permissionState === "granted") {
-              window.addEventListener("deviceorientation", handleOrientation);
-            }
-          })
-          .catch(console.error);
-      } else {
-        window.addEventListener("deviceorientation", handleOrientation);
-      }
-    };
-
     if (isMobile) {
-      document.body.addEventListener("click", requestOrientationPermission, { once: true });
-      document.body.addEventListener("touchend", requestOrientationPermission, { once: true });
+      // iOS impose une demande d'accès aux capteurs : le fond s'en passe.
+      if (
+        !("DeviceOrientationEvent" in window) ||
+        "requestPermission" in DeviceOrientationEvent
+      ) {
+        return;
+      }
+
+      const startOrientation = () =>
+        window.addEventListener("deviceorientation", handleOrientation);
+      document.body.addEventListener("touchend", startOrientation, { once: true });
 
       return () => {
         window.removeEventListener("deviceorientation", handleOrientation);
-        document.body.removeEventListener("click", requestOrientationPermission);
-        document.body.removeEventListener("touchend", requestOrientationPermission);
+        document.body.removeEventListener("touchend", startOrientation);
       };
     } else {
       window.addEventListener("mousemove", handleMouseMove, { passive: true });
