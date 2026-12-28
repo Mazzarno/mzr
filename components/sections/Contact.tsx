@@ -80,14 +80,14 @@ const Contact = () => (
           variants={fadeIn}
           custom={0}
         >
-          <AnimatedText translationKey="home.ctaTitle" animated={true} />
+          <AnimatedText translationKey="contact.title" animated={true} />
         </motion.h2>
         <motion.p
           className="text-base sm:text-lg md:text-xl text-base-content/70 max-w-2xl mx-auto mt-4 mb-8 text-center"
           variants={fadeIn}
           custom={1}
         >
-          <AnimatedText translationKey="home.ctaText" animated={false} />
+          <AnimatedText translationKey="contact.text" animated={false} />
         </motion.p>
         <div className="flex flex-wrap items-center justify-center gap-4 text-center">
           <div className="basis-full">
