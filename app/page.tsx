@@ -198,7 +198,11 @@ const QuickAbout = () => {
 const SkillsSection = () => {
   const techLogo1 = [
     { node: <SiHtml5 />, title: "HTML5", href: "https://html.com" },
-    { node: <DiCss3 />, title: "CSS3", href: "https://css.com" },
+    {
+      node: <DiCss3 />,
+      title: "CSS3",
+      href: "https://developer.mozilla.org/docs/Web/CSS",
+    },
     {
       node: <SiJavascript />,
       title: "JavaScript",
