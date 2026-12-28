@@ -5,6 +5,20 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Une seule adresse pour le site : celles de Netlify y renvoient. Les versions
+# de test (deploy-preview-…) ont une autre adresse et restent accessibles.
+[[redirects]]
+  from = "https://mazzar.netlify.app/*"
+  to = "https://alexis-germain.fr/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://main--mazzar.netlify.app/*"
+  to = "https://alexis-germain.fr/:splat"
+  status = 301
+  force = true
+
 # Fichiers statiques seulement. Pages : mêmes valeurs dans next.config.ts.
 [[headers]]
   for = "/*"
