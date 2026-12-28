@@ -369,20 +369,28 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
     };
   }, []);
 
+  // La visite n'est retenue qu'après un clic : rien n'est écrit sans action.
+  useEffect(() => {
+    if (showLoader) return;
+    const rememberVisit = () => {
+      try {
+        window.localStorage.setItem("hasVisited", "true");
+      } catch {
+        // Stockage bloqué : l'écran de chargement reviendra.
+      }
+    };
+    const options = { capture: true, once: true };
+    window.addEventListener("click", rememberVisit, options);
+    return () => window.removeEventListener("click", rememberVisit, options);
+  }, [showLoader]);
+
   const dragControls = useDragControls();
 
   if (showLoader) {
     return (
       <Loading
         duration={2}
-        onLoadComplete={() => {
-          try {
-            if (typeof window !== "undefined") {
-              window.localStorage.setItem("hasVisited", "true");
-            }
-          } catch { }
-          setShowLoader(false);
-        }}
+        onLoadComplete={() => setShowLoader(false)}
       />
     );
   }
