@@ -8,7 +8,7 @@ const CNIL_COMPLAINT = "https://www.cnil.fr/fr/adresser-une-plainte";
 
 const DETAILS = ["data", "purpose", "recipient", "duration"] as const;
 
-// Clés écrites par LanguageProvider, next-themes et ClientLayout.
+// Clés écrites par LanguageProvider, next-themes et useOpening.
 const STORAGE_KEYS = ["locale", "theme", "hasVisited"] as const;
 
 const Details = ({ topic }: { topic: "emails" | "logs" }) => {
