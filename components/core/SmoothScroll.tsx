@@ -17,7 +17,8 @@ export default function SmoothScroll() {
   const wrapperRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-  const hotkeysEnabled = !isMobile && !prefersReducedMotion;
+  // Les raccourcis écoutent tout le document, même sous l'écran de chargement.
+  const hotkeysEnabled = isOpen && !isMobile && !prefersReducedMotion;
   const titleRafRef = useRef<number | null>(null);
   const lastTitleRef = useRef("");
   const lastScrollTopRef = useRef(0);
