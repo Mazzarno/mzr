@@ -110,6 +110,7 @@ export default function SmoothScroll() {
       window.removeEventListener("resize", handleScroll);
       if (titleRafRef.current !== null) {
         window.cancelAnimationFrame(titleRafRef.current);
+        titleRafRef.current = null;
       }
     };
   }, [pathname, isOpen, isNotFound]);
