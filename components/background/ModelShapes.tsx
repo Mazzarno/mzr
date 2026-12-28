@@ -47,7 +47,10 @@ const DARK_THEME_COLOR = "#212529";
 const LIGHT_THEME_OPACITY = 1;
 const DARK_THEME_OPACITY = 1;
 const INTRO_DURATION_SECONDS = 1;
-const GROUP_ROTATION_MAX = Math.PI * 0.5;
+// Angle de la composition en haut, puis en bas de page. Dans ce sens les formes
+// s'écartent du centre ; sous 40°, le grand disque passerait derrière les textes.
+const GROUP_ROTATION_TOP = Math.PI / 2;
+const GROUP_ROTATION_BOTTOM = Math.PI / 3;
 const GROUP_ROTATION_DAMPING = 7;
 const COLOR_DAMPING = 6;
 const POSITION_DAMPING = 10;
@@ -90,42 +93,18 @@ function Model({
 
   const [activeShape, setActiveShape] = useState(1);
   const isDarkTheme = currentTheme === "dark";
-  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isVisibleRef = useRef(true);
 
   useEffect(() => {
     if (reducedMotion) {
       setActiveShape(1);
       return;
     }
-    if (intervalRef.current) {
-      clearTimeout(intervalRef.current);
-    }
-
-    intervalRef.current = setTimeout(() => {
-      if (isVisibleRef.current) {
-        setActiveShape((prev) => (prev === SHAPES.length ? 1 : prev + 1));
-      }
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      setActiveShape((prev) => (prev === SHAPES.length ? 1 : prev + 1));
     }, 3000);
-
-    return () => {
-      if (intervalRef.current) {
-        clearTimeout(intervalRef.current);
-      }
-    };
-  }, [activeShape, reducedMotion]);
-
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      isVisibleRef.current = document.visibilityState === "visible";
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
+    return () => clearInterval(interval);
+  }, [reducedMotion]);
 
   const geometries = useMemo(createGeometries, []);
 
@@ -195,7 +174,11 @@ function Model({
     if (groupRef.current) {
       const targetRotationY = reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(scrollProgress.get(), 0, 1) * GROUP_ROTATION_MAX;
+        : THREE.MathUtils.lerp(
+            GROUP_ROTATION_TOP,
+            GROUP_ROTATION_BOTTOM,
+            scrollProgress.get()
+          );
       groupRef.current.rotation.y = THREE.MathUtils.damp(
         groupRef.current.rotation.y,
         targetRotationY,
@@ -302,7 +285,6 @@ function Mesh({
 
     const mouseX = THREE.MathUtils.clamp(mouse.x.get(), 0, 1);
     const mouseY = THREE.MathUtils.clamp(mouse.y.get(), 0, 1);
-    const scroll = THREE.MathUtils.clamp(scrollProgress.get(), 0, 1);
 
     const targetPositionX = THREE.MathUtils.lerp(
       position[0] - multiplier,
@@ -314,7 +296,8 @@ function Mesh({
       position[1] - multiplier,
       mouseY
     );
-    const targetPositionZ = position[2] + (isReducedMotion ? 0 : scroll * scrollAmplitude);
+    const targetPositionZ =
+      position[2] + (isReducedMotion ? 0 : (1 + scrollProgress.get()) * scrollAmplitude);
 
     mesh.position.x = THREE.MathUtils.damp(
       mesh.position.x,

@@ -12,7 +12,7 @@ import { Canvas } from "@react-three/fiber";
 import Effects from "./Effects";
 import ModelShapes from "./ModelShapes";
 import { Environment } from "@react-three/drei";
-import { useMotionValue, useSpring, useScroll, useReducedMotion } from "framer-motion";
+import { useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useTheme } from "next-themes";
 
 // Éclairage « Potsdamer Platz » (Poly Haven, CC0) réduit à 128 × 64 pixels.
@@ -65,12 +65,20 @@ function Scene({ onShapesReady }: BackgroundProps) {
   const prefersReducedMotion = useReducedMotion();
   const frameCount = useRef(0);
 
-  const { scrollYProgress } = useScroll();
+  const scrollProgress = useMotionValue(0);
 
-  const scrollProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-  });
+  // La page défile dans #content, pas dans la fenêtre.
+  useEffect(() => {
+    const content = document.getElementById("content");
+    if (!content) return;
+    const updateProgress = () => {
+      const maxScroll = content.scrollHeight - content.clientHeight;
+      scrollProgress.set(maxScroll > 0 ? content.scrollTop / maxScroll : 0);
+    };
+    updateProgress();
+    content.addEventListener("scroll", updateProgress, { passive: true });
+    return () => content.removeEventListener("scroll", updateProgress);
+  }, [scrollProgress]);
 
   // Avant la première image affichée, pour monter la scène avec le contenu.
   useLayoutEffect(() => {
