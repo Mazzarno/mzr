@@ -405,7 +405,7 @@ const ProjectsSection = () => {
         ],
         headerTitle: t("projectsData.pba.headerTitle"),
         headerLogoSrc: "/favpba.png",
-        imageSrc: "/pba.png",
+        imageSrc: "", // image retirée en attendant l'accord du client
       },
       {
         id: "maximecaro",
@@ -419,7 +419,7 @@ const ProjectsSection = () => {
         ],
         headerTitle: t("projectsData.maximecaro.headerTitle"),
         headerLogoSrc: "/favmax.png",
-        imageSrc: "/maximecaro.png",
+        imageSrc: "", // image retirée en attendant l'accord du client
       },
       {
         id: "asuszen",
@@ -658,7 +658,18 @@ const ProjectsSection = () => {
                   headerTitle={p.headerTitle}
                   headerLogoSrc={p.headerLogoSrc}
                   imageSrc={p.imageSrc}
-                />
+                >
+                  {!p.imageSrc && (
+                    <div
+                      aria-hidden
+                      className="absolute inset-3 flex items-center justify-center rounded-xl bg-gradient-to-bl from-base-300 to-base-100 p-6"
+                    >
+                      <span className="content-title text-center">
+                        {p.headerTitle}
+                      </span>
+                    </div>
+                  )}
+                </Card>
               ))}
             </CardSwap>
           </div>
