@@ -149,9 +149,6 @@ const HeroSection = () => {
               "home.phrases.1",
               "home.phrases.2",
               "home.phrases.3",
-              "home.phrases.4",
-              "home.phrases.5",
-              "home.phrases.6",
             ]}
             typingSpeed={50}
             pauseDuration={1000}
@@ -369,12 +366,6 @@ const ExperienceSection = () => {
             className="space-y-8 max-w-3xl mx-auto text-left pretty-text"
             variants={listContainerVariants}
           >
-            <motion.div variants={listItemVariants}>
-              <h3 className="content-text font-semibold mb-2">{t("freelance.title")}</h3>
-              <p className="content-text text-base-content/70">
-                {t("freelance.description")}
-              </p>
-            </motion.div>
             <motion.div variants={listItemVariants}>
               <h3 className="content-text font-semibold mb-2">{t("asus.title")}</h3>
               <p className="content-text text-base-content/70">{t("asus.description")}</p>

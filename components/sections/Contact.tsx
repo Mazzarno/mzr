@@ -4,6 +4,7 @@ import { motion, type Variants } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Check, Copy, Mail } from "lucide-react";
 import AnimatedText from "../core/AnimatedText";
+import TransitionLink from "../core/TransitionLink";
 
 const CONTACT_EMAIL = "contact@alexis-germain.fr";
 
@@ -65,6 +66,29 @@ const CopyEmailButton = () => {
   );
 };
 
+const LegalLinks = () => {
+  const t = useTranslations("legal");
+  return (
+    <nav
+      aria-label={t("links")}
+      className="mt-10 mx-auto w-fit rounded-lg bg-base-100 px-4 flex flex-wrap justify-center gap-x-6 text-sm"
+    >
+      <TransitionLink
+        href="/mentions-legales"
+        className="py-2 underline underline-offset-4 hover:no-underline"
+      >
+        {t("notice.title")}
+      </TransitionLink>
+      <TransitionLink
+        href="/confidentialite"
+        className="py-2 underline underline-offset-4 hover:no-underline"
+      >
+        {t("privacy.title")}
+      </TransitionLink>
+    </nav>
+  );
+};
+
 const Contact = () => (
   <section className="py-16 sm:py-20">
     <div className="container mx-auto px-6">
@@ -80,14 +104,14 @@ const Contact = () => (
           variants={fadeIn}
           custom={0}
         >
-          <AnimatedText translationKey="home.ctaTitle" animated={true} />
+          <AnimatedText translationKey="contact.title" animated={true} />
         </motion.h2>
         <motion.p
           className="text-base sm:text-lg md:text-xl text-base-content/70 max-w-2xl mx-auto mt-4 mb-8 text-center"
           variants={fadeIn}
           custom={1}
         >
-          <AnimatedText translationKey="home.ctaText" animated={false} />
+          <AnimatedText translationKey="contact.text" animated={false} />
         </motion.p>
         <div className="flex flex-wrap items-center justify-center gap-4 text-center">
           <div className="basis-full">
@@ -103,6 +127,7 @@ const Contact = () => (
           </div>
           <CopyEmailButton />
         </div>
+        <LegalLinks />
       </motion.div>
     </div>
   </section>
