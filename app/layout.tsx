@@ -102,7 +102,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${dmSans.variable} ${despairs.variable} ${figTree.variable} font-figtree font-normal antialiased select-none`}
+        className={`${dmSans.variable} ${despairs.variable} ${figTree.variable} font-figtree font-normal antialiased select-none [&_#content]:select-text`}
       >
         <NextThemesProvider
           attribute="data-theme"
