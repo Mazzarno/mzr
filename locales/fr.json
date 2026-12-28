@@ -1,8 +1,8 @@
 {
   "contact": {
-    "title": "CONTACT",
+    "title": "Contact",
+    "text": "Une question, une remarque ? Écrivez-moi.",
     "letsChat": "Échangeons",
-    "collaborate": "Collaboration",
     "contactMe": "Me contacter",
     "name": "Nom",
     "email": "Email",
@@ -20,10 +20,8 @@
     "social": "Réseaux sociaux",
     "follow": "Suivez-moi",
     "required": "Champ obligatoire",
-    "project": "Nouveau projet",
     "question": "Question générale",
-    "other": "Autre",
-    "open": "Je suis toujours ouvert à discuter de nouveaux projets, idées créatives ou opportunités de collaboration."
+    "other": "Autre"
   },
   "notFound": {
     "title": "404",
@@ -34,22 +32,16 @@
     "sorry": "Désolé, la page que vous recherchez n'existe pas."
   },
   "home": {
-    "ctaText": "Contactez-moi pour discuter de votre projet ou de vos idées.",
-    "ctaTitle": "Prêt à collaborer ?",
     "heroTitle": "Bonjour, je suis Alexis.",
     "phrases": {
-      "0": "Je crée des sites web modernes qui font la différence.",
-      "1": "Des interfaces qui séduisent vos utilisateurs.",
-      "2": "Animations modernes qui donnent vie à votre marque.",
-      "3": "Des sites rapides, fluides et optimisés Google.",
-      "4": "Un freelance à l’écoute, force de proposition.",
-      "5": "Transformez vos idées en expériences digitales impactantes.",
-      "6": "Boostez votre présence en ligne avec un site qui marque.",
-      "7": "Votre site, pensé pour convertir."
+      "0": "Je développe des sites web modernes.",
+      "1": "J’anime des interfaces avec GSAP et Framer Motion.",
+      "2": "Je crée des scènes 3D interactives avec Three.js.",
+      "3": "Je construis avec Vue, Nuxt, React et Next.js."
     },
     "about": {
       "title": "À propos",
-      "text": "Je suis <strong>Alexis Germain</strong>, développeur web freelance spécialisé dans la création de sites modernes et immersifs. Mon expertise en <strong>Vue/Nuxt</strong> et <strong>React/Next</strong> me permet de concevoir des interfaces rapides et performantes. J’intègre des animations fluides avec <strong>Framer Motion & GSAP</strong>, de la 3D interactive avec <strong>Three.js</strong>, et je porte une attention particulière aux détails pour offrir des expériences uniques qui valorisent chaque projet."
+      "text": "Je suis <strong>Alexis Germain</strong>, développeur web. Je construis des interfaces en <strong>Vue/Nuxt</strong> et <strong>React/Next</strong>, des animations avec <strong>Framer Motion</strong> et <strong>GSAP</strong>, et des scènes 3D interactives avec <strong>Three.js</strong>. Ce site en est la démonstration."
     },
     "skills": {
       "title": "Compétences",
@@ -89,10 +81,6 @@
     },
     "experience": {
       "title": "Expérience",
-      "freelance": {
-        "title": "Développeur Web Freelance",
-        "description": "Conception et développement de sites vitrines modernes, intégrations personnalisées avec React / Vue, optimisation des performances, amélioration SEO, formation des clients et support & maintenance continue."
-      },
       "asus": {
         "title": "Webmaster – ASUS France",
         "description": "Coordination entre les équipes européennes et taïwanaises, support aux campagnes marketing, intégration web multilingue et localisation, mise à jour des contenus, et garantie d’une cohérence UX entre les régions."
@@ -101,30 +89,6 @@
         "title": "Développeur Web Junior – MGS Informatique",
         "description": "Développement et maintenance de sites institutionnels, correction de bugs et support technique et ajout de nouvelles fonctionnalités."
       }
-    },
-    "contact": {
-      "title": "CONTACT",
-      "letsChat": "Échangeons",
-      "collaborate": "Collaboration",
-      "contactMe": "Me contacter",
-      "name": "Nom",
-      "email": "Email",
-      "message": "Message",
-      "send": "Envoyer",
-      "sending": "Envoi en cours...",
-      "success": "Message envoyé avec succès!",
-      "error": "Une erreur est survenue. Veuillez réessayer.",
-      "socialHint": "Vous pouvez aussi me retrouver sur les réseaux sociaux.",
-      "subject": "Sujet",
-      "email_address": "contact@alexis-germain.fr",
-      "website": "alexis-germain.fr",
-      "social": "Réseaux sociaux",
-      "follow": "Suivez-moi",
-      "required": "Champ obligatoire",
-      "project": "Nouveau projet",
-      "question": "Question générale",
-      "other": "Autre",
-      "open": "Je suis toujours ouvert à discuter de nouveaux projets, idées créatives ou opportunités de collaboration."
     }
   },
   "work": {
@@ -136,7 +100,6 @@
     "viewProject": "Voir mes projets",
     "allProjects": "Tous les projets",
     "technologies": "Technologies",
-    "client": "Client",
     "duration": "Durée",
     "role": "Rôle",
     "viewLive": "Voir en ligne",
@@ -146,17 +109,17 @@
     "projectsData": {
       "pba": {
         "title": "Asus - Pro Business Alliance",
-        "description": "Site vitrine pour la gamme Pro Business ASUS. Développement d'une interface moderne avec animations fluides et design responsive pour mettre en valeur les produits professionnels.",
+        "description": "Site vitrine pour la gamme Pro Business ASUS. Développement d'une interface moderne avec animations fluides et design responsive.",
         "headerTitle": "Asus - PBA"
       },
       "maximecaro": {
         "title": "Maxime Caro - Portfolio",
-        "description": "Portfolio créatif pour un artiste audiovisuel. Design immersif avec intégration de galeries médias et animations sur-mesure pour une expérience utilisateur unique.",
+        "description": "Portfolio créatif pour un artiste audiovisuel. Design immersif avec intégration de galeries médias et animations sur-mesure.",
         "headerTitle": "Maxime Caro"
       },
       "asuszen": {
         "title": "Asus - Zenphone 10",
-        "description": "Landing page produit pour le lancement du Zenphone 10. Animations 3D interactives et scroll-based storytelling pour présenter les fonctionnalités du smartphone.",
+        "description": "Page consacrée au Zenphone 10. Animations 3D interactives et scroll-based storytelling pour présenter les fonctionnalités du smartphone.",
         "headerTitle": "Asus - Zenphone 10"
       },
       "barbincps": {
@@ -168,6 +131,69 @@
         "title": "Les Gamins du Marais",
         "description": "Site vitrine pour une association locale. Design chaleureux et accessible avec galerie photos et informations pratiques pour les familles.",
         "headerTitle": "Les Gamins Marais"
+      }
+    }
+  },
+  "legal": {
+    "updated": "Mise à jour : 28 décembre 2026",
+    "home": "Retour à l’accueil",
+    "links": "Informations légales",
+    "notice": {
+      "title": "Mentions légales",
+      "editor": {
+        "title": "Éditeur",
+        "text": "Ce site personnel est édité à titre non professionnel par Alexis Germain.",
+        "email": "E-mail : <email></email>"
+      },
+      "host": {
+        "title": "Hébergeur",
+        "address": "101 2nd Street, San Francisco, CA 94105, États-Unis",
+        "phone": "Téléphone : +1 415 323 3482",
+        "source": "Coordonnées publiées par Netlify dans ses <terms>conditions d’utilisation</terms> et son <agreement>contrat d’abonnement</agreement>."
+      },
+      "data": {
+        "title": "Données personnelles",
+        "text": "La page <privacy>Confidentialité</privacy> décrit les données traitées et vos droits."
+      }
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "intro": "Alexis Germain est responsable des données décrites ici. Le site n’a ni formulaire, ni compte, ni outil de mesure d’audience. Il ne dépose aucun cookie.",
+      "details": {
+        "data": "Données",
+        "purpose": "Usage",
+        "recipient": "Destinataires",
+        "duration": "Durée"
+      },
+      "emails": {
+        "title": "Les e-mails que vous envoyez",
+        "data": "Votre adresse, votre nom s’il apparaît et le contenu de votre message.",
+        "purpose": "Lire votre message et y répondre. Base légale : l’intérêt légitime.",
+        "recipient": "Alexis Germain. Les messages passent par les serveurs d’OVHcloud, qui héberge la messagerie.",
+        "duration": "Le temps de l’échange, ou moins si vous demandez leur suppression."
+      },
+      "logs": {
+        "title": "Les journaux de l’hébergeur",
+        "data": "Votre adresse IP, votre navigateur, votre appareil, la date et les informations techniques de chaque requête.",
+        "purpose": "Faire fonctionner le site et le protéger. Base légale : l’intérêt légitime.",
+        "recipient": "Netlify, aux États-Unis. Netlify se déclare certifié au cadre de protection des données entre l’Union européenne et les États-Unis.",
+        "duration": "Journaux d’accès : 30 jours en ligne, puis jusqu’à 13 mois en archive. Journaux de sécurité : 365 jours en ligne, puis jusqu’à 6 ans en archive.",
+        "source": "Source : <dpa>contrat de traitement des données de Netlify</dpa>."
+      },
+      "storage": {
+        "title": "Ce que votre navigateur garde",
+        "text": "Le site enregistre trois informations dans votre navigateur, seulement après une action de votre part. Elles n’en sortent pas.",
+        "items": {
+          "locale": "locale : la langue que vous avez choisie.",
+          "theme": "theme : le thème clair ou sombre que vous avez choisi.",
+          "hasVisited": "hasVisited : votre première visite, retenue au premier clic pour ne plus afficher l’écran de chargement."
+        },
+        "duration": "Elles restent en place jusqu’à ce que vous effaciez les données du site dans votre navigateur."
+      },
+      "rights": {
+        "title": "Vos droits",
+        "text": "Vous pouvez demander l’accès à vos données, leur correction, leur suppression ou la limitation de leur usage. Vous pouvez aussi vous opposer à leur traitement.",
+        "contact": "Écrivez à <email></email>. Si la réponse ne vous convient pas, vous pouvez <cnil>adresser une plainte à la CNIL</cnil>."
       }
     }
   }
