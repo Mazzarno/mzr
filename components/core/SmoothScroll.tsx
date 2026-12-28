@@ -5,26 +5,17 @@ import { usePathname } from "next/navigation";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useReducedMotion } from "framer-motion";
 import { useIsOpen } from "../layout/OpeningContext";
-import { useIsNotFound } from "../layout/useIsNotFound";
-import { getTitleInfo } from "./getTitleInfo";
 
 export default function SmoothScroll() {
   const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
-  const isNotFound = useIsNotFound();
   const isOpen = useIsOpen();
   const wrapperRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   // Les raccourcis écoutent tout le document, même sous l'écran de chargement.
   const hotkeysEnabled = isOpen && !isMobile && !prefersReducedMotion;
-  const titleRafRef = useRef<number | null>(null);
-  const lastTitleRef = useRef("");
-  const lastScrollTopRef = useRef(0);
-  const lastDirectionRef = useRef<"down" | "up" | null>(null);
-  const lastEdgeRef = useRef(-1);
-  const emojiRef = useRef("⬇️");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -33,88 +24,6 @@ export default function SmoothScroll() {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const container = document.getElementById("content");
-    if (!container) return;
-
-    lastScrollTopRef.current = 0;
-    lastDirectionRef.current = null;
-    lastEdgeRef.current = -1;
-    emojiRef.current = "⬇️";
-
-    const topEmojis = ["🚀", "🟢", "▶️"];
-    const bottomEmojis = ["🏁", "🎯", "💯"];
-    const downEmojis = ["⬇️", "👇", "🔽"];
-    const upEmojis = ["⬆️", "👆", "🔼"];
-
-    const pickOne = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
-
-    const updateTitle = () => {
-      const maxScroll = container.scrollHeight - container.clientHeight;
-      const scrollTop = container.scrollTop;
-      const percent = maxScroll > 0 ? Math.round((scrollTop / maxScroll) * 100) : 0;
-      const direction =
-        scrollTop > lastScrollTopRef.current
-          ? "down"
-          : scrollTop < lastScrollTopRef.current
-            ? "up"
-            : null;
-
-      if (percent === 0 && lastEdgeRef.current !== 0) {
-        emojiRef.current = pickOne(topEmojis);
-        lastEdgeRef.current = 0;
-      } else if (percent === 100 && lastEdgeRef.current !== 100) {
-        emojiRef.current = pickOne(bottomEmojis);
-        lastEdgeRef.current = 100;
-      } else if (percent > 0 && percent < 100 && direction) {
-        if (direction !== lastDirectionRef.current) {
-          emojiRef.current = pickOne(direction === "down" ? downEmojis : upEmojis);
-          lastDirectionRef.current = direction;
-          lastEdgeRef.current = -1;
-        }
-      }
-
-      const pageTitle = getTitleInfo(isNotFound ? "/404" : pathname);
-      const baseTitle = pageTitle ? `Alexis Germain | ${pageTitle}` : "Alexis Germain";
-      const progressLabel =
-        percent === 0
-          ? `TOP ${emojiRef.current}`
-          : percent === 100
-            ? `END ${emojiRef.current}`
-            : `${percent}% ${emojiRef.current}`;
-      const nextTitle = `${baseTitle} ${progressLabel}`;
-
-      if (nextTitle !== lastTitleRef.current) {
-        document.title = nextTitle;
-        lastTitleRef.current = nextTitle;
-      }
-
-      lastScrollTopRef.current = scrollTop;
-    };
-
-    const handleScroll = () => {
-      if (titleRafRef.current !== null) return;
-      titleRafRef.current = window.requestAnimationFrame(() => {
-        updateTitle();
-        titleRafRef.current = null;
-      });
-    };
-
-    updateTitle();
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
-
-    return () => {
-      container.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-      if (titleRafRef.current !== null) {
-        window.cancelAnimationFrame(titleRafRef.current);
-        titleRafRef.current = null;
-      }
-    };
-  }, [pathname, isOpen, isNotFound]);
 
   useHotkeys(
     "arrowdown",

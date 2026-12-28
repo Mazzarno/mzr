@@ -1,5 +1,11 @@
 {
   "loading": "Loading",
+  "tab": {
+    "home": "Home",
+    "notFound": "Page not found",
+    "top": "Top",
+    "end": "End"
+  },
   "home": {
     "heroTitle": "Hello, I'm Alexis.",
     "phrases": {

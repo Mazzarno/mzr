@@ -1,5 +1,11 @@
 {
   "loading": "Chargement en cours",
+  "tab": {
+    "home": "Accueil",
+    "notFound": "Page introuvable",
+    "top": "Début",
+    "end": "Fin"
+  },
   "contact": {
     "title": "Contact",
     "text": "Une question, une remarque ? Écrivez-moi.",

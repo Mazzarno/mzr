@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Loading from "../components/core/Loading";
 import SmoothScroll from "../components/core/SmoothScroll";
+import TabTitle from "../components/core/TabTitle";
 import Transition from "../components/core/Transition";
 import Footer from "../components/layout/Footer";
 import Frame from "../components/layout/Frame";
@@ -48,6 +49,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
               tabIndex={0}
             >
               <SmoothScroll />
+              <TabTitle />
               <div className="lenis-content">
                 <Noise />
                 <ScrollProgress />

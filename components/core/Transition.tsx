@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { getTitleInfo } from "./getTitleInfo";
 import { TransitionContext } from "./TransitionLink";
+import { usePageLabel } from "./usePageLabel";
 
 const TRANSITION_DURATION_MS = 800;
 const PIXEL_ANIMATION_SECONDS = 0.3;
@@ -23,6 +23,10 @@ interface PageTransition {
   rows: number;
   pixels: Pixel[];
 }
+
+// La police Despairs laisse un vide à la place des lettres accentuées.
+const withoutAccents = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "");
 
 function getGridConfig() {
   if (window.innerWidth < 640) return { cols: 6, rows: 12 };
@@ -48,6 +52,7 @@ function generatePixels(cols: number, rows: number): Pixel[] {
 export default function Transition({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const getPageLabel = usePageLabel();
   const [transition, setTransition] = useState<PageTransition | null>(null);
   const isTransitioning = transition !== null;
 
@@ -160,7 +165,7 @@ export default function Transition({ children }: { children: React.ReactNode }) 
                   textShadow: "0 0 10px rgba(0,0,0,0.15)",
                 }}
               >
-                {getTitleInfo(transition.to)}
+                {withoutAccents(getPageLabel(transition.to).toUpperCase())}
               </motion.span>
             </motion.div>
           </div>
