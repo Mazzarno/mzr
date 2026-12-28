@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { ThemeProvider } from "../components/core/ThemeProvider";
 import { LanguageProvider } from "../components/core/LanguageProvider";
+import { SITE_URL } from "../utils/site";
 import ClientLayout from "./ClientLayout";
 
 const dmSans = localFont({
@@ -69,9 +70,20 @@ const figTree = localFont({
   preload: true,
 });
 
+// Les pages reprennent l'image et ces réglages de partage, avec leur propre
+// titre et leur propre description.
 export const metadata: Metadata = {
-  title: "Alexis Germain",
-  description: "Alexis Germain - Web Developer",
+  metadataBase: new URL(SITE_URL),
+  title: "Alexis Germain, développeur web : interfaces animées et 3D",
+  description:
+    "Site personnel d’Alexis Germain, développeur web : projets, compétences et parcours. Interfaces animées et scènes 3D avec Vue, Nuxt, React et Three.js.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Alexis Germain",
+    url: "./",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -107,18 +119,6 @@ export default function RootLayout({
                   hasVisited = localStorage.getItem('hasVisited') === 'true';
                   if (localStorage.getItem('locale') === 'en') root.dataset.pendingLocale = 'en';
                 } catch (e) {}
-                if (!hasVisited) root.dataset.loading = '';
-                if (location.hash) root.dataset.anchor = '';
-                // JavaScript perdu, en erreur ou trop lent : la page se lit sans lui.
-                function showServedPage() {
-                  if (root.dataset.js === 'ready') return;
-                  delete root.dataset.js;
-                  delete root.dataset.loading;
-                  delete root.dataset.pendingLocale;
-                }
-                addEventListener('error', function(event) {
-                  if (event.target.tagName === 'SCRIPT') showServedPage();
-                }, true);
                 // Icône de l'onglet et barre du navigateur : elles suivent le thème du
                 // site, quel que soit ce qui le change.
                 var icon = document.createElement('link');
@@ -142,6 +142,18 @@ export default function RootLayout({
                 var themeObserver = new MutationObserver(followTheme);
                 themeObserver.observe(root, { attributeFilter: ['data-theme'] });
                 themeObserver.observe(document.head, { childList: true });
+                if (!hasVisited) root.dataset.loading = '';
+                if (location.hash) root.dataset.anchor = '';
+                // JavaScript perdu, en erreur ou trop lent : la page se lit sans lui.
+                function showServedPage() {
+                  if (root.dataset.js === 'ready') return;
+                  delete root.dataset.js;
+                  delete root.dataset.loading;
+                  delete root.dataset.pendingLocale;
+                }
+                addEventListener('error', function(event) {
+                  if (event.target.tagName === 'SCRIPT') showServedPage();
+                }, true);
                 // Une 3G rapide est prête en 4 s.
                 setTimeout(showServedPage, 5000);
               })();
