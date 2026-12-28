@@ -165,29 +165,27 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
           <FrameCorners />
           <motion.div className="w-full h-full overflow-auto scrollbar-hide">
             <Transition>
-              <>
-                <div className="absolute top-0 left-0 w-auto h-[47px] flex items-center justify-between  text-neutral-content bg-neutral pr-4 pl-2 rounded-br-[20px] z-70 cursor-grab">
-                  <Navigation />
+              <div className="absolute top-0 left-0 w-auto h-[47px] flex items-center justify-between  text-neutral-content bg-neutral pr-4 pl-2 rounded-br-[20px] z-70 cursor-grab">
+                <Navigation />
+              </div>
+
+              <Toolbar isReduced={isReduced} onToggleSize={onToggleResize} />
+
+              <motion.div
+                className="w-full h-full overflow-y-auto overflow-x-hidden z-0"
+                id="content"
+                ref={contentRef}
+                tabIndex={0}
+              >
+                <SmoothScroll />
+                <div className="lenis-content">
+                  <Noise />
+                  <ScrollProgress />
+                  <AnimationContext.Provider value={{ shapesReady }}>
+                    <div>{children}</div>
+                  </AnimationContext.Provider>
                 </div>
-
-                <Toolbar isReduced={isReduced} onToggleSize={onToggleResize} />
-
-                <motion.div
-                  className="w-full h-full overflow-y-auto overflow-x-hidden z-0"
-                  id="content"
-                  ref={contentRef}
-                  tabIndex={0}
-                >
-                  <SmoothScroll />
-                  <div className="lenis-content">
-                    <Noise />
-                    <ScrollProgress />
-                    <AnimationContext.Provider value={{ shapesReady }}>
-                      <div>{children}</div>
-                    </AnimationContext.Provider>
-                  </div>
-                </motion.div>
-              </>
+              </motion.div>
             </Transition>
             <Footer isMobile={isMobile} />
           </motion.div>

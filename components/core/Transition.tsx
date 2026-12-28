@@ -1,17 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { usePathname } from "next/navigation";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { getTitleInfo } from "./getTitleInfo";
-import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { TransitionContext } from "./TransitionLink";
 
-interface TransitionProps {
-  children: React.ReactNode;
-  transitionDuration?: number;
-  pixelDensity?: "low" | "medium" | "high";
-}
+const TRANSITION_DURATION_MS = 800;
+const PIXEL_ANIMATION_SECONDS = 0.3;
 
 interface Pixel {
   id: number;
@@ -20,161 +16,84 @@ interface Pixel {
   gridY: number;
 }
 
-const Transition: React.FC<TransitionProps> = ({
-  children,
-  transitionDuration = 800,
-  pixelDensity = "medium",
-}) => {
+interface PageTransition {
+  from: string;
+  to: string;
+  cols: number;
+  rows: number;
+  pixels: Pixel[];
+}
+
+function getGridConfig() {
+  if (window.innerWidth < 640) return { cols: 6, rows: 12 };
+  if (window.innerWidth < 1024) return { cols: 10, rows: 10 };
+  return { cols: 12, rows: 8 };
+}
+
+// Les carrés apparaissent dans un ordre tiré au hasard.
+function generatePixels(cols: number, rows: number): Pixel[] {
+  const indices = Array.from({ length: cols * rows }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices.map((index, i) => ({
+    id: index,
+    delay: i * 0.003 + Math.random() * 0.001,
+    gridX: index % cols,
+    gridY: Math.floor(index / cols),
+  }));
+}
+
+export default function Transition({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [nextPath, setNextPath] = useState<string | null>(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [displayChildren, setDisplayChildren] = useState(children);
-  const [transitionEnded, setTransitionEnded] = useState(true);
-  const prevPath = useRef(pathname);
-  const isInitialRender = useRef(true);
-
-  const getGridConfig = useCallback(() => {
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const isTablet =
-      typeof window !== "undefined" &&
-      window.innerWidth >= 640 &&
-      window.innerWidth < 1024;
-
-    let cols, rows;
-
-    const densityMultiplier =
-      pixelDensity === "low" ? 0.7 : pixelDensity === "high" ? 1.5 : 1;
-
-    if (isMobile) {
-      cols = Math.floor(6 * densityMultiplier);
-      rows = Math.floor(12 * densityMultiplier);
-    } else if (isTablet) {
-      cols = Math.floor(10 * densityMultiplier);
-      rows = Math.floor(10 * densityMultiplier);
-    } else {
-      cols = Math.floor(12 * densityMultiplier);
-      rows = Math.floor(8 * densityMultiplier);
-    }
-
-    return { cols, rows };
-  }, [pixelDensity]);
-
-  const [gridConfig, setGridConfig] = useState(() => getGridConfig());
-
-  const generatePixels = useCallback((cols: number, rows: number) => {
-    const pixels: Pixel[] = [];
-    const totalPixels = cols * rows;
-
-    const indices = Array.from({ length: totalPixels }, (_, i) => i);
-
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-
-    indices.forEach((index, i) => {
-      const gridX = index % cols;
-      const gridY = Math.floor(index / cols);
-      const baseDelay = i * 0.003;
-      const randomVariation = Math.random() * 0.001;
-
-      pixels.push({
-        id: index,
-        delay: baseDelay + randomVariation,
-        gridX,
-        gridY,
-      });
-    });
-
-    return pixels;
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setGridConfig(getGridConfig());
-      pixelsRef.current = generatePixels(gridConfig.cols, gridConfig.rows);
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [getGridConfig, gridConfig.cols, gridConfig.rows, generatePixels]);
-
-  const pixelsRef = useRef<Pixel[] | null>(null);
-
-  if (!pixelsRef.current) {
-    pixelsRef.current = generatePixels(gridConfig.cols, gridConfig.rows);
-  }
+  const [transition, setTransition] = useState<PageTransition | null>(null);
+  const isTransitioning = transition !== null;
 
   const startTransition = useCallback(
     (to: string) => {
       if (isTransitioning || to === pathname) return;
-      setNextPath(to);
-      setIsTransitioning(true);
-      setTransitionEnded(false);
+      const { cols, rows } = getGridConfig();
+      const pixels = generatePixels(cols, rows);
+      setTransition({ from: pathname, to, cols, rows, pixels });
     },
     [isTransitioning, pathname]
   );
 
-  const animationDuration = 0.3;
-
+  // Les carrés couvrent la page, l'adresse change, puis ils se retirent.
   useEffect(() => {
-    if (isTransitioning && nextPath && nextPath !== pathname) {
-      const timer = setTimeout(() => {
-        router.push(nextPath);
-      }, transitionDuration * 0.75);
-      return () => clearTimeout(timer);
-    }
-  }, [isTransitioning, nextPath, pathname, router, transitionDuration]);
+    if (!transition) return;
+    const hasArrived = pathname !== transition.from;
+    const timer = setTimeout(
+      () => {
+        if (hasArrived) setTransition(null);
+        else router.push(transition.to);
+      },
+      TRANSITION_DURATION_MS * (hasArrived ? 0.7 : 0.75)
+    );
+    return () => clearTimeout(timer);
+  }, [transition, pathname, router]);
 
-  useEffect(() => {
-    if (isInitialRender.current) {
-      isInitialRender.current = false;
-      prevPath.current = pathname;
-      setDisplayChildren(children);
-      return;
-    }
-
-    if (pathname !== prevPath.current) {
-      const timer = setTimeout(() => {
-        setDisplayChildren(children);
-        setIsTransitioning(false);
-        prevPath.current = pathname;
-        setNextPath(null);
-
-        setTimeout(() => {
-          setTransitionEnded(true);
-        }, 100);
-      }, transitionDuration * 0.7);
-
-      return () => clearTimeout(timer);
-    }
-  }, [pathname, children, transitionDuration]);
-
-  const pixels = pixelsRef.current || [];
-
-  const childrenArray = React.Children.toArray(displayChildren);
-  const navChild = childrenArray[0];
-  const contentChild = childrenArray[1];
-  const footerChild = childrenArray[2];
-
-  // Calculate title for the page
-  const pageTitle = getTitleInfo(nextPath || pathname);
+  const context = useMemo(
+    () => ({ startTransition, isTransitioning }),
+    [startTransition, isTransitioning]
+  );
 
   return (
-    <TransitionContext.Provider value={{ startTransition, isTransitioning }}>
+    <TransitionContext.Provider value={context}>
       <AnimatePresence>
-        {isTransitioning && (
+        {transition && (
           <div className="fixed inset-0 z-40 pointer-events-none">
             <div
               className="w-full h-full overflow-hidden"
               style={{
                 display: "grid",
-                gridTemplateColumns: `repeat(${gridConfig.cols}, 1fr)`,
-                gridTemplateRows: `repeat(${gridConfig.rows}, 1fr)`,
+                gridTemplateColumns: `repeat(${transition.cols}, 1fr)`,
+                gridTemplateRows: `repeat(${transition.rows}, 1fr)`,
               }}
             >
-              {pixels.map((pixel) => (
+              {transition.pixels.map((pixel) => (
                 <motion.div
                   key={`pixel-${pixel.id}`}
                   className="w-full h-full bg-base-300"
@@ -193,14 +112,14 @@ const Transition: React.FC<TransitionProps> = ({
                       type: "tween",
                       ease: "easeIn",
                       delay: pixel.delay * 0.3,
-                      duration: animationDuration,
+                      duration: PIXEL_ANIMATION_SECONDS,
                     },
                   }}
                   transition={{
                     type: "spring",
                     stiffness: 260,
                     damping: 20,
-                    duration: animationDuration,
+                    duration: PIXEL_ANIMATION_SECONDS,
                     delay: pixel.delay,
                   }}
                 />
@@ -241,29 +160,14 @@ const Transition: React.FC<TransitionProps> = ({
                   textShadow: "0 0 10px rgba(0,0,0,0.15)",
                 }}
               >
-                {pageTitle}
+                {getTitleInfo(transition.to)}
               </motion.span>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {navChild}
-
-      <motion.div
-        initial={isInitialRender.current ? {} : { opacity: 0, y: 10 }}
-        animate={{ opacity: isTransitioning ? 0.3 : 1, y: 0 }}
-        transition={{
-          duration: 0.3,
-          delay: transitionEnded ? 0 : 0.1,
-        }}
-      >
-        {contentChild}
-      </motion.div>
-
-      {footerChild}
+      {children}
     </TransitionContext.Provider>
   );
-};
-
-export default Transition;
+}
