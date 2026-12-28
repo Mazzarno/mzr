@@ -30,7 +30,6 @@ export default function Projects() {
     height: 340,
     cardDistance: 60,
     verticalDistance: 50,
-    containerHeight: 380,
   });
   const totalProjects = projects.length;
 
@@ -90,7 +89,6 @@ export default function Projects() {
           height,
           cardDistance: 38,
           verticalDistance: 30,
-          containerHeight: height + 120,
         });
         return;
       }
@@ -102,7 +100,6 @@ export default function Projects() {
           height,
           cardDistance: 46,
           verticalDistance: 36,
-          containerHeight: height + 140,
         });
         return;
       }
@@ -112,7 +109,6 @@ export default function Projects() {
           height: 300,
           cardDistance: 52,
           verticalDistance: 42,
-          containerHeight: 420,
         });
         return;
       }
@@ -122,7 +118,6 @@ export default function Projects() {
           height: 320,
           cardDistance: 56,
           verticalDistance: 46,
-          containerHeight: 480,
         });
         return;
       }
@@ -131,7 +126,6 @@ export default function Projects() {
         height: 340,
         cardDistance: 60,
         verticalDistance: 50,
-        containerHeight: 550,
       });
     };
 
@@ -141,7 +135,11 @@ export default function Projects() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-16 md:py-20 overflow-hidden">
+    <section
+      id="projets"
+      ref={sectionRef}
+      className="py-16 md:py-20 overflow-hidden"
+    >
       <div className="container mx-auto px-4">
         <motion.div
           initial="hidden"
@@ -166,6 +164,21 @@ export default function Projects() {
           {/* Text Block - Left on desktop */}
           <div className="w-full md:w-1/2 text-center md:text-left px-4 md:px-0 order-2 md:order-1">
             <ProjectInfo project={projects[activeIndex]} />
+            {/* Les autres projets, pour la page servie et la lecture sans JavaScript. */}
+            <ul className="no-js-only hidden">
+              {projects
+                .filter((_, index) => index !== activeIndex)
+                .map((project) => (
+                  <li key={project.id} className="mt-8 space-y-3">
+                    <h3 className="text-2xl md:text-3xl font-bold text-base-content">
+                      {project.title}
+                    </h3>
+                    <p className="text-base md:text-lg text-base-content/70 leading-relaxed">
+                      {project.description}
+                    </p>
+                  </li>
+                ))}
+            </ul>
             <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-base-content/70">
               <div className="flex items-center gap-2">
                 <button
@@ -196,8 +209,7 @@ export default function Projects() {
 
           {/* Cards Block - Right on desktop */}
           <div
-            className="w-full md:w-1/2 relative flex justify-center items-center order-1 md:order-2"
-            style={{ height: cardLayout.containerHeight }}
+            className="w-full md:w-1/2 relative flex justify-center items-center order-1 md:order-2 h-[calc(max(240px,100vw-64px)*0.78+120px)] min-[360px]:h-[calc(min(340px,100vw-64px)*0.76+140px)] min-[480px]:h-[420px] md:h-[480px] lg:h-[550px]"
           >
             <CardSwap
               ref={cardSwapRef}

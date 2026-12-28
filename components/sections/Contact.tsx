@@ -90,7 +90,7 @@ const LegalLinks = () => {
 };
 
 const Contact = () => (
-  <section className="py-16 sm:py-20">
+  <section id="contact" className="py-16 sm:py-20">
     <div className="container mx-auto px-6">
       <motion.div
         initial="hidden"

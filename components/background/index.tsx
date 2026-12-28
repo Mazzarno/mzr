@@ -19,10 +19,6 @@ import { useTheme } from "next-themes";
 // Changer de nom à chaque nouvelle version du fichier.
 const LIGHTING_FILE = "/3d/potsdamer-platz-128x64-v1.hdr";
 
-interface BackgroundProps {
-  onShapesReady?: () => void;
-}
-
 // Le fond est un décor : s'il échoue, il disparaît et la page reste.
 class BackgroundBoundary extends Component<
   { children: React.ReactNode },
@@ -49,15 +45,15 @@ function hasWebGL() {
   }
 }
 
-export default function Background(props: BackgroundProps) {
+export default function Background() {
   return (
     <BackgroundBoundary>
-      <Scene {...props} />
+      <Scene />
     </BackgroundBoundary>
   );
 }
 
-function Scene({ onShapesReady }: BackgroundProps) {
+function Scene() {
   const { theme, resolvedTheme } = useTheme();
   const currentTheme = theme === "system" ? resolvedTheme : theme;
   const [isMobile, setIsMobile] = useState(false);
@@ -195,7 +191,6 @@ function Scene({ onShapesReady }: BackgroundProps) {
           scrollProgress={scrollProgress}
           isMobile={isMobile}
           isReducedMotion={Boolean(prefersReducedMotion)}
-          onShapesReady={onShapesReady}
         />
         <Environment files={LIGHTING_FILE} background={false} environmentIntensity={0.25} />
       </Suspense>

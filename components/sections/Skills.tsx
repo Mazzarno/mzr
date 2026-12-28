@@ -14,7 +14,7 @@ export default function Skills() {
   const frameworks = Object.values(frameworksObj);
 
   return (
-    <section className="py-16 sm:py-20">
+    <section id="competences" className="py-16 sm:py-20">
       <div className="container mx-auto px-6">
         <motion.div
           initial="hidden"

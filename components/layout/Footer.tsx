@@ -3,14 +3,10 @@
 import { memo } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 
-const Footer = memo(function Footer({
-  isMobile,
-}: {
-  isMobile: boolean;
-}) {
+const Footer = memo(function Footer() {
   return (
     <div
-      className={`absolute bottom-0 right-0 w-auto h-[47px] flex items-center space-x-2 text-neutral-content bg-neutral px-4 shadow-[-1px_-1px_10px_0px_rgba(0,_0,_0,_0.1)] rounded-tl-3xl z-70 ${isMobile ? "text-xs" : ""}`}
+      className="absolute bottom-0 right-0 w-auto h-[47px] flex items-center space-x-2 text-neutral-content bg-neutral px-4 shadow-[-1px_-1px_10px_0px_rgba(0,_0,_0,_0.1)] rounded-tl-3xl z-70 max-md:text-xs"
     >
       {/* CustomBorderRadius Footer Top right corner */}
       <div className="absolute -top-4 right-1 z-70">

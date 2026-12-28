@@ -22,7 +22,8 @@ export default function ThemeSwitcher({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
+  // Même largeur que l'icône : l'onglet ne bouge pas quand elle arrive.
+  if (!mounted) return <span className="block w-[17px]" />;
   const isDark = theme === "dark";
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");

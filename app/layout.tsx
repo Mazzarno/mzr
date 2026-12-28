@@ -82,20 +82,34 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
+        {/* Avant le premier affichage : thème, première visite et langue. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                var root = document.documentElement;
+                var hasVisited = false;
+                root.dataset.js = '';
                 try {
                   var theme = localStorage.getItem('theme');
                   if (theme === 'dark' || theme === 'light') {
-                    document.documentElement.setAttribute('data-theme', theme);
+                    root.setAttribute('data-theme', theme);
                   } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
+                    root.setAttribute('data-theme', 'dark');
                   } else {
-                    document.documentElement.setAttribute('data-theme', 'light');
+                    root.setAttribute('data-theme', 'light');
                   }
+                  hasVisited = localStorage.getItem('hasVisited') === 'true';
+                  if (localStorage.getItem('locale') === 'en') root.dataset.pendingLocale = 'en';
                 } catch (e) {}
+                if (!hasVisited) root.dataset.loading = '';
+                // Un fichier perdu en route : la page se lit comme sans JavaScript.
+                addEventListener('error', function(event) {
+                  if (event.target.tagName !== 'SCRIPT' || root.dataset.js === 'ready') return;
+                  delete root.dataset.js;
+                  delete root.dataset.loading;
+                  delete root.dataset.pendingLocale;
+                }, true);
               })();
             `,
           }}

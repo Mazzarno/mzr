@@ -242,8 +242,11 @@ export const LogoLoop = React.memo<LogoLoopProps>(
 
     const updateDimensions = useCallback(() => {
       const containerWidth = containerRef.current?.clientWidth ?? 0;
-      const sequenceWidth =
-        seqRef.current?.getBoundingClientRect?.()?.width ?? 0;
+      // Largeur de mise en page : l'ouverture du cadre, une mise à l'échelle,
+      // fausserait celle de getBoundingClientRect.
+      const sequenceWidth = seqRef.current
+        ? parseFloat(getComputedStyle(seqRef.current).width) || 0
+        : 0;
 
       if (sequenceWidth > 0) {
         setSeqWidth(Math.ceil(sequenceWidth));

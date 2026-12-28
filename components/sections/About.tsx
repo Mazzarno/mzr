@@ -7,7 +7,10 @@ import { fadeIn } from "./variants";
 export default function About() {
   const t = useTranslations("home.about");
   return (
-    <section className="py-16 sm:py-20 glass overflow-hidden flex justify-center items-center">
+    <section
+      id="a-propos"
+      className="py-16 sm:py-20 glass overflow-hidden flex justify-center items-center"
+    >
       <div className="container mx-auto px-6">
         <motion.div
           initial="hidden"
@@ -27,8 +30,11 @@ export default function About() {
             className="content-text"
             variants={fadeIn}
             custom={1}
-            dangerouslySetInnerHTML={{ __html: t.raw("text") as string }}
-          ></motion.p>
+          >
+            {t.rich("text", {
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
+          </motion.p>
         </motion.div>
       </div>
     </section>

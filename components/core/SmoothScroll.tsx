@@ -4,12 +4,14 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useReducedMotion } from "framer-motion";
+import { useIsOpen } from "../layout/OpeningContext";
 import { getTitleInfo } from "./getTitleInfo";
 
 export default function SmoothScroll() {
   const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
+  const isOpen = useIsOpen();
   const wrapperRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -30,6 +32,7 @@ export default function SmoothScroll() {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return;
     const container = document.getElementById("content");
     if (!container) return;
 
@@ -107,7 +110,7 @@ export default function SmoothScroll() {
         window.cancelAnimationFrame(titleRafRef.current);
       }
     };
-  }, [pathname]);
+  }, [pathname, isOpen]);
 
   useHotkeys(
     "arrowdown",

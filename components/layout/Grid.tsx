@@ -1,89 +1,28 @@
-"use client";
+// 2 colonnes, puis 3, 5, 7, 9 et 11 selon la largeur.
+const COLUMN_CLASSES = [
+  "",
+  "",
+  "hidden sm:block",
+  "hidden md:block",
+  "hidden md:block",
+  "hidden lg:block",
+  "hidden lg:block",
+  "hidden xl:block",
+  "hidden xl:block",
+  "hidden 2xl:block",
+  "hidden 2xl:block",
+];
 
-import { memo, useEffect, useState } from "react";
-import { motion, type Variants } from "framer-motion";
-
-const gridContainerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.2,
-    },
-  },
-};
-
-const easeOutCustom: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const gridColumnVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    scaleY: 0,
-  },
-  visible: {
-    opacity: 1,
-    scaleY: 1,
-    transition: {
-      duration: 0.6,
-      ease: easeOutCustom,
-    },
-  },
-};
-
-const getGridColumns = (width: number) => {
-  if (width < 640) return 2;
-  if (width < 768) return 3;
-  if (width < 1024) return 5;
-  if (width < 1280) return 7;
-  if (width < 1536) return 9;
-  return 11;
-};
-
-const Grid = memo(function Grid() {
-  const [columns, setColumns] = useState(() =>
-    typeof window !== "undefined" ? getGridColumns(window.innerWidth) : 2
-  );
-
-  useEffect(() => {
-    const handleResize = () => {
-      setColumns(getGridColumns(window.innerWidth));
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
+export default function Grid() {
   return (
-    <>
-      <motion.div
-        className="
-        fixed inset-0
-        min-h-[100dvh] h-[100dvh]
-        grid
-        divide-x-2 divide-dashed divide-base-content/35
-        pointer-events-none
-        opacity-45
-        z-10
-      "
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-        variants={gridContainerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {Array.from({ length: columns }).map((_, i) => (
-          <motion.div
-            key={i}
-            variants={gridColumnVariants}
-            style={{ originY: 0 }}
-            className={`
-            h-full
-          `}
-          />
-        ))}
-      </motion.div>
-    </>
+    <div className="fixed inset-0 min-h-[100dvh] h-[100dvh] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-9 2xl:grid-cols-11 pointer-events-none z-10">
+      {COLUMN_CLASSES.map((visibility, index) => (
+        <div
+          key={index}
+          className={`grid-column h-full ${visibility} ${index > 0 ? "-ml-0.5 border-l-2 border-dashed border-base-content/35" : ""}`}
+          style={{ animationDelay: `${0.2 + index * 0.05}s` }}
+        />
+      ))}
+    </div>
   );
-});
-
-export default Grid;
+}

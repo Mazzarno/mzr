@@ -7,7 +7,10 @@ import { listContainerVariants, listItemVariants } from "./variants";
 export default function Experience() {
   const t = useTranslations("home.experience");
   return (
-    <section className="py-16 sm:py-20 glass overflow-hidden flex justify-center items-center">
+    <section
+      id="experience"
+      className="py-16 sm:py-20 glass overflow-hidden flex justify-center items-center"
+    >
       <div className="container mx-auto px-6">
         <motion.div
           initial="hidden"

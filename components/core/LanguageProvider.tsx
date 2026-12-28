@@ -58,7 +58,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    const root = document.documentElement;
+    root.lang = locale;
+    // La page servie est traduite : son texte peut s'afficher.
+    if (root.dataset.pendingLocale === locale) delete root.dataset.pendingLocale;
   }, [locale]);
 
   // Seul endroit qui enregistre la langue : après un choix du visiteur.
