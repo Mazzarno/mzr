@@ -14,6 +14,10 @@ import { Environment } from "@react-three/drei";
 import { useMotionValue, useSpring, useScroll, useReducedMotion } from "framer-motion";
 import { useTheme } from "next-themes";
 
+// Éclairage « Potsdamer Platz » (Poly Haven, CC0) réduit à 128 × 64 pixels.
+// Changer de nom à chaque nouvelle version du fichier.
+const LIGHTING_FILE = "/3d/potsdamer-platz-128x64-v1.hdr";
+
 interface BackgroundProps {
   onShapesReady?: () => void;
 }
@@ -176,7 +180,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
           isReducedMotion={Boolean(prefersReducedMotion)}
           onShapesReady={onShapesReady}
         />
-        <Environment preset="city" background={false} environmentIntensity={0.25} />
+        <Environment files={LIGHTING_FILE} background={false} environmentIntensity={0.25} />
       </Suspense>
     </Canvas>
   );
