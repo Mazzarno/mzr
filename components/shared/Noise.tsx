@@ -18,7 +18,6 @@ const Noise: React.FC<NoiseProps> = ({
 }) => {
   const grainRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isVisibleRef = useRef(true);
 
   useEffect(() => {
     const canvas = grainRef.current;
@@ -57,8 +56,9 @@ const Noise: React.FC<NoiseProps> = ({
       ctx.putImageData(imageData, 0, 0);
     };
 
+    // Le navigateur suspend cette boucle dans un onglet masqué et la reprend au
+    // retour : en relancer une à ce moment les ferait s'additionner.
     const loop = () => {
-      if (!isVisibleRef.current || prefersReducedMotion) return;
       if (frame % patternRefreshInterval === 0) {
         drawGrain();
       }
@@ -66,15 +66,7 @@ const Noise: React.FC<NoiseProps> = ({
       animationId = window.requestAnimationFrame(loop);
     };
 
-    const handleVisibilityChange = () => {
-      isVisibleRef.current = document.visibilityState === "visible";
-      if (isVisibleRef.current && !prefersReducedMotion) {
-        animationId = window.requestAnimationFrame(loop);
-      }
-    };
-
     window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
     resize();
     drawGrain();
 
@@ -84,7 +76,6 @@ const Noise: React.FC<NoiseProps> = ({
 
     return () => {
       window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (animationId) {
         window.cancelAnimationFrame(animationId);
       }
