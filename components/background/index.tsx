@@ -1,38 +1,87 @@
 "use client";
-import React, { useEffect, useMemo, Suspense, useState, useRef } from "react";
+import React, {
+  Component,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  Suspense,
+  useState,
+  useRef,
+} from "react";
 import { Canvas } from "@react-three/fiber";
-import {
-  EffectComposer,
-  ChromaticAberration,
-  Noise,
-  Vignette,
-} from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
-import { Vector2 } from "three";
+import Effects from "./Effects";
 import ModelShapes from "./ModelShapes";
 import { Environment } from "@react-three/drei";
-import { useMotionValue, useSpring, useScroll, useReducedMotion } from "framer-motion";
+import { useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useTheme } from "next-themes";
+
+// Éclairage « Potsdamer Platz » (Poly Haven, CC0) réduit à 128 × 64 pixels.
+// Changer de nom à chaque nouvelle version du fichier.
+const LIGHTING_FILE = "/3d/potsdamer-platz-128x64-v1.hdr";
 
 interface BackgroundProps {
   onShapesReady?: () => void;
 }
 
-export default function Background({ onShapesReady }: BackgroundProps) {
+// Le fond est un décor : s'il échoue, il disparaît et la page reste.
+class BackgroundBoundary extends Component<
+  { children: React.ReactNode },
+  { hasFailed: boolean }
+> {
+  state = { hasFailed: false };
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+
+  render() {
+    return this.state.hasFailed ? null : this.props.children;
+  }
+}
+
+function hasWebGL() {
+  try {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return context !== null;
+  } catch {
+    return false;
+  }
+}
+
+export default function Background(props: BackgroundProps) {
+  return (
+    <BackgroundBoundary>
+      <Scene {...props} />
+    </BackgroundBoundary>
+  );
+}
+
+function Scene({ onShapesReady }: BackgroundProps) {
   const { theme, resolvedTheme } = useTheme();
   const currentTheme = theme === "system" ? resolvedTheme : theme;
   const [isMobile, setIsMobile] = useState(false);
+  const [canRender, setCanRender] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const frameCount = useRef(0);
 
-  const { scrollYProgress } = useScroll();
+  const scrollProgress = useMotionValue(0);
 
-  const scrollProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-  });
-
+  // La page défile dans #content, pas dans la fenêtre.
   useEffect(() => {
+    const content = document.getElementById("content");
+    if (!content) return;
+    const updateProgress = () => {
+      const maxScroll = content.scrollHeight - content.clientHeight;
+      scrollProgress.set(maxScroll > 0 ? content.scrollTop / maxScroll : 0);
+    };
+    updateProgress();
+    content.addEventListener("scroll", updateProgress, { passive: true });
+    return () => content.removeEventListener("scroll", updateProgress);
+  }, [scrollProgress]);
+
+  // Avant la première image affichée, pour monter la scène avec le contenu.
+  useLayoutEffect(() => {
     const checkMobile = () => {
       const isMobileDevice =
         /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
@@ -40,6 +89,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       setIsMobile(isMobileDevice);
     };
     checkMobile();
+    setCanRender(hasWebGL());
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
@@ -92,33 +142,22 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       mouse.y.set(y);
     };
 
-    const requestOrientationPermission = () => {
-      const doe = DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<"granted" | "denied">;
-      };
-
-      if (typeof doe.requestPermission === "function") {
-        doe
-          .requestPermission()
-          .then((permissionState) => {
-            if (permissionState === "granted") {
-              window.addEventListener("deviceorientation", handleOrientation);
-            }
-          })
-          .catch(console.error);
-      } else {
-        window.addEventListener("deviceorientation", handleOrientation);
-      }
-    };
-
     if (isMobile) {
-      document.body.addEventListener("click", requestOrientationPermission, { once: true });
-      document.body.addEventListener("touchend", requestOrientationPermission, { once: true });
+      // iOS impose une demande d'accès aux capteurs : le fond s'en passe.
+      if (
+        !("DeviceOrientationEvent" in window) ||
+        "requestPermission" in DeviceOrientationEvent
+      ) {
+        return;
+      }
+
+      const startOrientation = () =>
+        window.addEventListener("deviceorientation", handleOrientation);
+      document.body.addEventListener("touchend", startOrientation, { once: true });
 
       return () => {
         window.removeEventListener("deviceorientation", handleOrientation);
-        document.body.removeEventListener("click", requestOrientationPermission);
-        document.body.removeEventListener("touchend", requestOrientationPermission);
+        document.body.removeEventListener("touchend", startOrientation);
       };
     } else {
       window.addEventListener("mousemove", handleMouseMove, { passive: true });
@@ -128,10 +167,11 @@ export default function Background({ onShapesReady }: BackgroundProps) {
     }
   }, [isMobile, mouse.x, mouse.y, prefersReducedMotion]);
 
-  const chromaticOffset = useMemo(() => new Vector2(0.0005, 0.0005), []);
-
   const enableEffects = !prefersReducedMotion && !isMobile;
-  const dpr = prefersReducedMotion || isMobile ? 1 : 2;
+  // Suit la densité de l'écran, sans dépasser 1,5.
+  const dpr: [number, number] = enableEffects ? [1, 1.5] : [1, 1];
+
+  if (!canRender) return null;
 
   return (
     <Canvas
@@ -140,7 +180,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       frameloop={prefersReducedMotion ? "demand" : "always"}
       dpr={dpr}
       gl={{
-        antialias: !prefersReducedMotion && !isMobile,
+        antialias: !prefersReducedMotion,
         powerPreference: prefersReducedMotion || isMobile ? "low-power" : "high-performance",
         stencil: false,
         depth: true,
@@ -148,26 +188,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       }}
     >
       <Suspense fallback={null}>
-        {enableEffects && (
-          <EffectComposer enableNormalPass={false} multisampling={0}>
-            <ChromaticAberration
-              blendFunction={BlendFunction.NORMAL}
-              offset={chromaticOffset}
-              radialModulation={false}
-              modulationOffset={0}
-            />
-            <Noise
-              premultiply
-              blendFunction={BlendFunction.SOFT_LIGHT}
-              opacity={0.015}
-            />
-            <Vignette
-              offset={0.5}
-              darkness={0.3}
-              blendFunction={BlendFunction.NORMAL}
-            />
-          </EffectComposer>
-        )}
+        {enableEffects && <Effects />}
         <ModelShapes
           mouse={smoothMouse}
           currentTheme={currentTheme}
@@ -176,7 +197,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
           isReducedMotion={Boolean(prefersReducedMotion)}
           onShapesReady={onShapesReady}
         />
-        <Environment preset="city" background={false} environmentIntensity={0.25} />
+        <Environment files={LIGHTING_FILE} background={false} environmentIntensity={0.25} />
       </Suspense>
     </Canvas>
   );
