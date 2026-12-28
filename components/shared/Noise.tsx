@@ -18,7 +18,6 @@ const Noise: React.FC<NoiseProps> = ({
 }) => {
   const grainRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isVisibleRef = useRef(true);
 
   useEffect(() => {
     const canvas = grainRef.current;
@@ -30,15 +29,10 @@ const Noise: React.FC<NoiseProps> = ({
     let frame = 0;
     let animationId: number | null = null;
 
-    const resize = () => {
-      if (!canvas) return;
-      const width = Math.max(1, Math.round(patternSize * patternScaleX));
-      const height = Math.max(1, Math.round(patternSize * patternScaleY));
-      canvas.width = width;
-      canvas.height = height;
-      canvas.style.width = "100vw";
-      canvas.style.height = "100vh";
-    };
+    // Taille fixe, étirée à la fenêtre par le CSS : rien à refaire quand elle
+    // change. Redonner sa taille à la toile effacerait le grain.
+    canvas.width = Math.max(1, Math.round(patternSize * patternScaleX));
+    canvas.height = Math.max(1, Math.round(patternSize * patternScaleY));
 
     const drawGrain = () => {
       const { width, height } = canvas;
@@ -57,8 +51,9 @@ const Noise: React.FC<NoiseProps> = ({
       ctx.putImageData(imageData, 0, 0);
     };
 
+    // Le navigateur suspend cette boucle dans un onglet masqué et la reprend au
+    // retour : en relancer une à ce moment les ferait s'additionner.
     const loop = () => {
-      if (!isVisibleRef.current || prefersReducedMotion) return;
       if (frame % patternRefreshInterval === 0) {
         drawGrain();
       }
@@ -66,16 +61,6 @@ const Noise: React.FC<NoiseProps> = ({
       animationId = window.requestAnimationFrame(loop);
     };
 
-    const handleVisibilityChange = () => {
-      isVisibleRef.current = document.visibilityState === "visible";
-      if (isVisibleRef.current && !prefersReducedMotion) {
-        animationId = window.requestAnimationFrame(loop);
-      }
-    };
-
-    window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    resize();
     drawGrain();
 
     if (!prefersReducedMotion) {
@@ -83,8 +68,6 @@ const Noise: React.FC<NoiseProps> = ({
     }
 
     return () => {
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (animationId) {
         window.cancelAnimationFrame(animationId);
       }

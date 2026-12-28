@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useProgress } from "@react-three/drei";
 import BlurText from "../shared/BlurText";
 import type { Variants, Transition } from "framer-motion";
 
+// Le contenu s'affiche moins de 4 s après l'apparition de cet écran, même si
+// une animation prend du retard ou si une ressource n'arrive jamais.
+const MAX_DISPLAY_MS = 3500;
+
 interface LoadingProps {
+  /** Durée de remplissage de la barre, en secondes. */
   duration?: number;
   onLoadComplete?: () => void;
 }
@@ -14,73 +18,29 @@ const Loading: React.FC<LoadingProps> = ({
   duration = 0.8,
   onLoadComplete,
 }) => {
-  const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<"fake" | "wait" | "done">("fake");
   const [isComplete, setIsComplete] = useState(false);
-  const [domLoaded, setDomLoaded] = useState(false);
-  const { progress: r3fProgress } = useProgress();
   const [isTitleAnimationComplete, setIsTitleAnimationComplete] =
     useState(false);
+  const onLoadCompleteRef = useRef(onLoadComplete);
 
   const handleAnimationComplete = () => {
     setIsTitleAnimationComplete(true);
   };
 
   useEffect(() => {
-    if (phase !== "fake" || !isTitleAnimationComplete) return;
-
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 60) {
-          clearInterval(interval);
-          setPhase("wait");
-          return 60;
-        }
-        return prev + 2;
-      });
-    }, 25);
-
-    return () => clearInterval(interval);
-  }, [phase, isTitleAnimationComplete]);
+    onLoadCompleteRef.current = onLoadComplete;
+  }, [onLoadComplete]);
 
   useEffect(() => {
-    const handleLoad = () => setDomLoaded(true);
-    if (document.readyState === "complete") {
-      handleLoad();
-    } else {
-      window.addEventListener("load", handleLoad);
-      return () => window.removeEventListener("load", handleLoad);
-    }
+    const timer = setTimeout(() => setIsComplete(true), MAX_DISPLAY_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (phase !== "wait") return;
-    if (!domLoaded || r3fProgress < 100) return;
-
-    const start = performance.now();
-    const durationMs = duration * 1000;
-
-    const animate = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / durationMs, 1);
-
-      const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-      const newProgress = 60 + eased * 40;
-      setProgress(newProgress);
-
-      if (t < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        setIsComplete(true);
-        setPhase("done");
-        if (onLoadComplete) setTimeout(onLoadComplete, 200);
-      }
-    };
-
-    requestAnimationFrame(animate);
-  }, [phase, domLoaded, r3fProgress, duration, onLoadComplete]);
-
+    if (!isComplete) return;
+    const timer = setTimeout(() => onLoadCompleteRef.current?.(), 200);
+    return () => clearTimeout(timer);
+  }, [isComplete]);
 
   const easeOutCustom = [0.22, 1, 0.36, 1] as const;
 
@@ -116,8 +76,8 @@ const Loading: React.FC<LoadingProps> = ({
   const progressVariants: Variants = {
     hidden: { width: "0%" },
     visible: {
-      width: `${progress}%`,
-      transition: { duration: 0.3, ease: "linear" },
+      width: "100%",
+      transition: { duration, ease: "easeInOut" },
     },
     exit: {
       width: "100%",
@@ -158,6 +118,9 @@ const Loading: React.FC<LoadingProps> = ({
               <div className="w-full max-w-[90vw] sm:max-w-sm h-[2.5px] bg-base-300/30 rounded-full overflow-hidden">
                 <motion.div
                   variants={progressVariants}
+                  onAnimationComplete={(variant) => {
+                    if (variant === "visible") setIsComplete(true);
+                  }}
                   className="h-full bg-gradient-to-r from-base-content/10 to-base-content/100 rounded-full"
                 />
               </div>

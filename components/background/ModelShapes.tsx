@@ -7,10 +7,11 @@ import React, {
   useCallback,
   memo,
 } from "react";
-import { useGLTF, Float } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 import * as THREE from "three";
+import { createGeometries, SHAPES, type Shape } from "./shapes";
 
 interface ModelProps {
   mouse: {
@@ -24,23 +25,13 @@ interface ModelProps {
   onShapesReady?: () => void;
 }
 
-interface MeshData {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  node: any;
-  multiplier: number;
-  initialPosition: { x: number; y: number; z: number };
-  delay: number;
-}
-
 interface MeshProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  node: any;
-  multiplier: number;
+  shape: Shape;
+  geometry: THREE.BufferGeometry;
   mouse: ModelProps["mouse"];
   isActive: boolean;
   isReducedMotion: boolean;
   material: THREE.MeshStandardMaterial;
-  initialPosition: { x: number; y: number; z: number };
   delay: number;
   scrollProgress: MotionValue<number>;
   floatConfig: {
@@ -56,7 +47,10 @@ const DARK_THEME_COLOR = "#212529";
 const LIGHT_THEME_OPACITY = 1;
 const DARK_THEME_OPACITY = 1;
 const INTRO_DURATION_SECONDS = 1;
-const GROUP_ROTATION_MAX = Math.PI * 0.5;
+// Angle de la composition en haut, puis en bas de page. Dans ce sens les formes
+// s'écartent du centre ; sous 40°, le grand disque passerait derrière les textes.
+const GROUP_ROTATION_TOP = Math.PI / 2;
+const GROUP_ROTATION_BOTTOM = Math.PI / 3;
 const GROUP_ROTATION_DAMPING = 7;
 const COLOR_DAMPING = 6;
 const POSITION_DAMPING = 10;
@@ -99,62 +93,26 @@ function Model({
 
   const [activeShape, setActiveShape] = useState(1);
   const isDarkTheme = currentTheme === "dark";
-  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isVisibleRef = useRef(true);
 
   useEffect(() => {
     if (reducedMotion) {
       setActiveShape(1);
       return;
     }
-    if (intervalRef.current) {
-      clearTimeout(intervalRef.current);
-    }
-
-    intervalRef.current = setTimeout(() => {
-      if (isVisibleRef.current) {
-        setActiveShape((prev) => (prev === 11 ? 1 : prev + 1));
-      }
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      setActiveShape((prev) => (prev === SHAPES.length ? 1 : prev + 1));
     }, 3000);
+    return () => clearInterval(interval);
+  }, [reducedMotion]);
 
-    return () => {
-      if (intervalRef.current) {
-        clearTimeout(intervalRef.current);
-      }
-    };
-  }, [activeShape, reducedMotion]);
+  const geometries = useMemo(createGeometries, []);
 
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      isVisibleRef.current = document.visibilityState === "visible";
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      Object.values(geometries).forEach((geometry) => geometry.dispose());
     };
-  }, []);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { nodes } = useGLTF("/3d/shapes.glb") as any;
-
-  const meshes: MeshData[] = useMemo(
-    () => [
-      { node: nodes.Sphere001, multiplier: 2.4, initialPosition: { x: 0, y: 15, z: 0 }, delay: 0 },
-      { node: nodes.Sphere002, multiplier: 2.4, initialPosition: { x: 5, y: -10, z: 2 }, delay: 0.1 },
-      { node: nodes.Cylinder002, multiplier: 1.2, initialPosition: { x: -5, y: -8, z: -2 }, delay: 0.2 },
-      { node: nodes.Sphere003, multiplier: 1, initialPosition: { x: 10, y: 5, z: -5 }, delay: 0.3 },
-      { node: nodes.Cylinder003, multiplier: 1.8, initialPosition: { x: -10, y: 8, z: 5 }, delay: 0.4 },
-      { node: nodes.Cylinder005, multiplier: 1.8, initialPosition: { x: 8, y: -12, z: 3 }, delay: 0.5 },
-      { node: nodes.Cube002, multiplier: 2, initialPosition: { x: -8, y: 12, z: -3 }, delay: 0.6 },
-      { node: nodes.Cylinder006, multiplier: 1.2, initialPosition: { x: 4, y: 10, z: 4 }, delay: 0.7 },
-      { node: nodes.Cylinder007, multiplier: 1.6, initialPosition: { x: -4, y: -10, z: -4 }, delay: 0.8 },
-      { node: nodes.Cylinder009, multiplier: 1.8, initialPosition: { x: 12, y: 0, z: 0 }, delay: 0.9 },
-      { node: nodes.Sphere, multiplier: 1.5, initialPosition: { x: -12, y: 0, z: 0 }, delay: 1.0 },
-    ],
-    [nodes]
-  );
+  }, [geometries]);
 
   // Appeler onShapesReady après la dernière animation (1.0s delay + 1s duration = 2s)
   useEffect(() => {
@@ -205,8 +163,8 @@ function Model({
   }, [isMobile, reducedMotion]);
 
   const randomOffsets = useMemo(
-    () => meshes.map(() => Math.random() * Math.PI * 2),
-    [meshes]
+    () => SHAPES.map(() => Math.random() * Math.PI * 2),
+    []
   );
 
   useFrame((_, delta) => {
@@ -216,7 +174,11 @@ function Model({
     if (groupRef.current) {
       const targetRotationY = reducedMotion
         ? 0
-        : THREE.MathUtils.clamp(scrollProgress.get(), 0, 1) * GROUP_ROTATION_MAX;
+        : THREE.MathUtils.lerp(
+            GROUP_ROTATION_TOP,
+            GROUP_ROTATION_BOTTOM,
+            scrollProgress.get()
+          );
       groupRef.current.rotation.y = THREE.MathUtils.damp(
         groupRef.current.rotation.y,
         targetRotationY,
@@ -228,17 +190,16 @@ function Model({
 
   return (
     <group ref={groupRef} scale={[scaleFactor, scaleFactor, scaleFactor]}>
-      {meshes.map((meshData, index) => (
+      {SHAPES.map((shape, index) => (
         <MemoizedMesh
           key={index}
-          node={meshData.node}
-          multiplier={meshData.multiplier}
+          shape={shape}
+          geometry={geometries[shape.geometry]}
           mouse={mouse}
           isActive={activeShape === index + 1}
           isReducedMotion={reducedMotion}
           material={material}
-          initialPosition={meshData.initialPosition}
-          delay={meshData.delay}
+          delay={index * 0.1}
           scrollProgress={scrollProgress}
           floatConfig={floatConfig}
           randomOffset={randomOffsets[index]}
@@ -248,22 +209,19 @@ function Model({
   );
 }
 
-useGLTF.preload("/3d/shapes.glb");
-
 function Mesh({
-  node,
-  multiplier,
+  shape,
+  geometry,
   mouse,
   isActive,
   isReducedMotion,
   material,
-  initialPosition,
   delay,
   scrollProgress,
   floatConfig,
   randomOffset,
 }: MeshProps) {
-  const { geometry, position, scale, rotation } = node;
+  const { position, rotation, scale, multiplier, initialPosition } = shape;
   const entryGroupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
   const introElapsedRef = useRef(0);
@@ -272,7 +230,7 @@ function Mesh({
   const scrollAmplitude = multiplier * 2 * Math.sin(randomOffset);
   const initialGroupPosition: [number, number, number] = isReducedMotion
     ? [0, 0, 0]
-    : [initialPosition.x, initialPosition.y, initialPosition.z];
+    : initialPosition;
   const initialGroupScale = isReducedMotion ? 1 : 0;
 
   const cachedRandomMultiplier = useMemo(() => {
@@ -294,7 +252,7 @@ function Mesh({
       return;
     }
 
-    group.position.set(initialPosition.x, initialPosition.y, initialPosition.z);
+    group.position.set(...initialPosition);
     group.scale.setScalar(0);
   }, [initialPosition, isReducedMotion]);
 
@@ -315,11 +273,9 @@ function Mesh({
       );
       const easedProgress = THREE.MathUtils.smootherstep(introProgress, 0, 1);
 
-      group.position.set(
-        THREE.MathUtils.lerp(initialPosition.x, 0, easedProgress),
-        THREE.MathUtils.lerp(initialPosition.y, 0, easedProgress),
-        THREE.MathUtils.lerp(initialPosition.z, 0, easedProgress)
-      );
+      group.position
+        .set(...initialPosition)
+        .multiplyScalar(1 - easedProgress);
       group.scale.setScalar(easedProgress);
 
       if (introProgress >= 1) {
@@ -329,19 +285,19 @@ function Mesh({
 
     const mouseX = THREE.MathUtils.clamp(mouse.x.get(), 0, 1);
     const mouseY = THREE.MathUtils.clamp(mouse.y.get(), 0, 1);
-    const scroll = THREE.MathUtils.clamp(scrollProgress.get(), 0, 1);
 
     const targetPositionX = THREE.MathUtils.lerp(
-      position.x - multiplier,
-      position.x + multiplier,
+      position[0] - multiplier,
+      position[0] + multiplier,
       mouseX
     );
     const targetPositionY = THREE.MathUtils.lerp(
-      position.y + multiplier,
-      position.y - multiplier,
+      position[1] + multiplier,
+      position[1] - multiplier,
       mouseY
     );
-    const targetPositionZ = position.z + (isReducedMotion ? 0 : scroll * scrollAmplitude);
+    const targetPositionZ =
+      position[2] + (isReducedMotion ? 0 : (1 + scrollProgress.get()) * scrollAmplitude);
 
     mesh.position.x = THREE.MathUtils.damp(
       mesh.position.x,
@@ -364,13 +320,13 @@ function Mesh({
 
     // Preserve the original axis mapping from the previous implementation.
     const targetRotationY = THREE.MathUtils.lerp(
-      rotation.x - rotationSpread,
-      rotation.x + rotationSpread,
+      rotation[0] - rotationSpread,
+      rotation[0] + rotationSpread,
       mouseX
     );
     const targetRotationX = THREE.MathUtils.lerp(
-      rotation.y - rotationSpread,
-      rotation.y + rotationSpread,
+      rotation[1] - rotationSpread,
+      rotation[1] + rotationSpread,
       mouseY
     );
 
@@ -388,10 +344,10 @@ function Mesh({
     );
 
     const targetRotationZ = isReducedMotion
-      ? rotation.z
+      ? rotation[2]
       : isActive
-        ? rotation.z + cachedRandomMultiplier
-        : rotation.z;
+        ? rotation[2] + cachedRandomMultiplier
+        : rotation[2];
 
     mesh.rotation.z = THREE.MathUtils.damp(
       mesh.rotation.z,
