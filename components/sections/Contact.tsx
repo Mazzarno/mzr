@@ -4,6 +4,7 @@ import { motion, type Variants } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Check, Copy, Mail } from "lucide-react";
 import AnimatedText from "../core/AnimatedText";
+import TransitionLink from "../core/TransitionLink";
 
 const CONTACT_EMAIL = "contact@alexis-germain.fr";
 
@@ -65,6 +66,29 @@ const CopyEmailButton = () => {
   );
 };
 
+const LegalLinks = () => {
+  const t = useTranslations("legal");
+  return (
+    <nav
+      aria-label={t("links")}
+      className="mt-10 mx-auto w-fit rounded-lg bg-base-100 px-4 flex flex-wrap justify-center gap-x-6 text-sm"
+    >
+      <TransitionLink
+        href="/mentions-legales"
+        className="py-2 underline underline-offset-4 hover:no-underline"
+      >
+        {t("notice.title")}
+      </TransitionLink>
+      <TransitionLink
+        href="/confidentialite"
+        className="py-2 underline underline-offset-4 hover:no-underline"
+      >
+        {t("privacy.title")}
+      </TransitionLink>
+    </nav>
+  );
+};
+
 const Contact = () => (
   <section className="py-16 sm:py-20">
     <div className="container mx-auto px-6">
@@ -103,6 +127,7 @@ const Contact = () => (
           </div>
           <CopyEmailButton />
         </div>
+        <LegalLinks />
       </motion.div>
     </div>
   </section>

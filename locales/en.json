@@ -114,5 +114,68 @@
     "found": "Found",
     "goHome": "Go Home",
     "sorry": "Sorry, the page you are looking for does not exist."
+  },
+  "legal": {
+    "updated": "Last updated: 28 December 2026",
+    "home": "Back to home",
+    "links": "Legal information",
+    "notice": {
+      "title": "Legal notice",
+      "editor": {
+        "title": "Publisher",
+        "text": "This personal, non-professional site is published by Alexis Germain.",
+        "email": "Email: <email></email>"
+      },
+      "host": {
+        "title": "Host",
+        "address": "101 2nd Street, San Francisco, CA 94105, United States",
+        "phone": "Phone: +1 415 323 3482",
+        "source": "Contact details published by Netlify in its <terms>terms of use</terms> and <agreement>subscription agreement</agreement>."
+      },
+      "data": {
+        "title": "Personal data",
+        "text": "The <privacy>Privacy</privacy> page describes the data processed and your rights."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Alexis Germain is responsible for the data described here. The site has no form, no account and no analytics tool. It sets no cookies.",
+      "details": {
+        "data": "Data",
+        "purpose": "Purpose",
+        "recipient": "Recipients",
+        "duration": "Retention"
+      },
+      "emails": {
+        "title": "The emails you send",
+        "data": "Your address, your name if it appears, and the content of your message.",
+        "purpose": "Reading your message and replying to it. Legal basis: legitimate interest.",
+        "recipient": "Alexis Germain. Messages go through the servers of OVHcloud, which hosts the mailbox.",
+        "duration": "For the length of the exchange, or less if you ask for them to be deleted."
+      },
+      "logs": {
+        "title": "The host’s logs",
+        "data": "Your IP address, browser, device, and the date and technical details of each request.",
+        "purpose": "Running the site and protecting it. Legal basis: legitimate interest.",
+        "recipient": "Netlify, in the United States. Netlify states that it is certified under the EU-U.S. Data Privacy Framework.",
+        "duration": "Access logs: 30 days online, then up to 13 months in archive. Security logs: 365 days online, then up to 6 years in archive.",
+        "source": "Source: <dpa>Netlify’s data processing agreement</dpa>."
+      },
+      "storage": {
+        "title": "What your browser keeps",
+        "text": "The site saves three pieces of information in your browser, only after an action on your part. They never leave it.",
+        "items": {
+          "locale": "locale: the language you chose.",
+          "theme": "theme: the light or dark theme you chose.",
+          "hasVisited": "hasVisited: your first visit, saved on the first click so the loading screen no longer appears."
+        },
+        "duration": "They stay in place until you clear the site’s data in your browser."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can ask to access your data, correct it, delete it or limit its use. You can also object to its processing.",
+        "contact": "Write to <email></email>. If the answer does not suit you, you can <cnil>file a complaint with the CNIL</cnil>, the French data protection authority."
+      }
+    }
   }
 }
