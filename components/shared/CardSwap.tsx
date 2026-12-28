@@ -251,6 +251,8 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
 
     // ========== Position Cards ==========
     const positionCards = useCallback(() => {
+      // Lève le placement en CSS, que GSAP lirait comme point de départ.
+      if (containerRef.current) containerRef.current.dataset.ready = "";
       const total = orderRef.current.length;
       orderRef.current.forEach((cardIdx, slotIdx) => {
         const el = cardRefs.current[cardIdx];
@@ -551,7 +553,12 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             ref: (el: HTMLDivElement | null) => {
               cardRefs.current[i] = el;
             },
-            style: { width, height, ...(child.props.style ?? {}) },
+            style: {
+              width,
+              height,
+              "--card-slot": i,
+              ...(child.props.style ?? {}),
+            } as React.CSSProperties,
             onClick: (e: React.MouseEvent<HTMLDivElement>) => {
               child.props.onClick?.(e);
               onCardClick?.(i);
@@ -567,14 +574,22 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       <div
         ref={containerRef}
         className={[
-          "absolute perspective-[900px] overflow-visible",
+          "card-swap absolute perspective-[900px] overflow-visible",
           placement === "right"
             ? "bottom-0 right-0 transform translate-x-[5%] translate-y-[20%] origin-bottom-right md:scale-100 sm:scale-[0.75] scale-[0.6]"
             : "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 origin-center md:scale-100 sm:scale-[0.85] scale-[0.7]",
         ]
           .filter(Boolean)
           .join(" ")}
-        style={{ width, height }}
+        style={
+          {
+            width,
+            height,
+            "--card-count": childArr.length,
+            "--card-distance": `${cardDistance}px`,
+            "--card-vertical-distance": `${verticalDistance}px`,
+          } as React.CSSProperties
+        }
       >
         {renderedCards}
       </div>

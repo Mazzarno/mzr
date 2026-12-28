@@ -216,3 +216,119 @@ body,
 .text-type__cursor--hidden {
   display: none;
 }
+
+/* Ouverture du site. En CSS : elle joue dès le premier affichage, sans attendre
+   le JavaScript. */
+@keyframes frame-open {
+  from {
+    opacity: 0.5;
+    scale: 0;
+  }
+}
+@keyframes vignette-sweep {
+  from {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.18;
+  }
+}
+@keyframes grid-column {
+  from {
+    opacity: 0;
+    scale: 1 0;
+  }
+}
+@keyframes blur-segment {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 -50px;
+  }
+  50% {
+    opacity: 0.5;
+    filter: blur(5px);
+    translate: 0 5px;
+  }
+}
+.frame-open {
+  animation: frame-open 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vignette-sweep {
+  opacity: 0.08;
+  background: radial-gradient(
+    120% 120% at 50% 50%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(0, 0, 0, 0) 60%
+  );
+  animation: vignette-sweep 1.2s ease-out;
+}
+.grid-column {
+  transform-origin: top;
+  animation: grid-column 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.blur-segment {
+  animation: blur-segment 0.7s linear backwards;
+}
+
+/* Écran de chargement : à la première visite seulement (data-loading, posé par
+   le script de app/layout.tsx). Le site ne s'ouvre qu'à son départ. */
+.loading-screen {
+  display: none;
+}
+[data-loading] .loading-screen {
+  display: block;
+}
+[data-loading] .loading-screen ~ .site,
+[data-loading] .loading-screen ~ .site * {
+  animation: none;
+}
+/* Tab et les touches de défilement n'y entrent pas. Dès que le JavaScript est
+   prêt, inert prend le relais (Frame) : cachée jusqu'à l'ouverture, la page
+   n'aurait plus de LCP mesurable. */
+[data-loading]:not([data-js="ready"]) .loading-screen ~ .site {
+  visibility: hidden;
+}
+
+/* Arrivée sur une section (#projets) : le cadre a tout de suite sa taille, sinon
+   le navigateur viserait à côté. */
+[data-anchor] .frame-open,
+html:not([data-js]):has(:target) .frame-open {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-open,
+  .vignette-sweep,
+  .grid-column,
+  .blur-segment {
+    animation: none;
+  }
+}
+
+/* Visiteur en anglais : la page servie est en français. Son texte reste caché
+   jusqu'à la traduction, 5 s au plus (script de app/layout.tsx). */
+[data-pending-locale] .localized {
+  visibility: hidden;
+}
+
+/* Sans JavaScript, ou s'il ne charge pas : tout le contenu se lit. */
+html:not([data-js]) #content [style*="opacity:0"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html:not([data-js]) .no-js-only {
+  display: block;
+}
+
+/* Place de chaque carte avant que GSAP prenne le relais. */
+.card-swap:not([data-ready]) > * {
+  transform: translate(-50%, -50%)
+    translate3d(
+      calc(var(--card-slot) * var(--card-distance)),
+      calc(var(--card-slot) * var(--card-vertical-distance) * -1),
+      calc(var(--card-slot) * var(--card-distance) * -1.5)
+    )
+    skewY(6deg);
+  z-index: calc(var(--card-count) - var(--card-slot));
+}

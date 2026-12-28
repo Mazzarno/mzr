@@ -22,7 +22,6 @@ interface ModelProps {
   scrollProgress: MotionValue<number>;
   isMobile: boolean;
   isReducedMotion?: boolean;
-  onShapesReady?: () => void;
 }
 
 interface MeshProps {
@@ -63,7 +62,6 @@ function Model({
   scrollProgress,
   isMobile,
   isReducedMotion = false,
-  onShapesReady,
 }: ModelProps) {
   const reducedMotion = Boolean(isReducedMotion);
   const [scaleFactor, setScaleFactor] = useState(1);
@@ -113,14 +111,6 @@ function Model({
       Object.values(geometries).forEach((geometry) => geometry.dispose());
     };
   }, [geometries]);
-
-  // Appeler onShapesReady après la dernière animation (1.0s delay + 1s duration = 2s)
-  useEffect(() => {
-    if (onShapesReady) {
-      const timer = setTimeout(onShapesReady, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [onShapesReady]);
 
   const material = useMemo(() => {
     return new THREE.MeshStandardMaterial({

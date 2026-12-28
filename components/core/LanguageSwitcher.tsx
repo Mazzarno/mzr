@@ -11,7 +11,7 @@ const LanguageSwitcher = memo(function LanguageSwitcher() {
   }, [locale, setLocale]);
 
   return (
-    <div className="relative overflow-hidden h-5 group">
+    <div className="localized relative overflow-hidden h-5 group">
       <div
         className="transition-transform duration-300 transform group-hover:-translate-y-5"
         style={{ transformStyle: "preserve-3d" }}

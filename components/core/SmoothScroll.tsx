@@ -4,16 +4,21 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useReducedMotion } from "framer-motion";
+import { useIsOpen } from "../layout/OpeningContext";
+import { useIsNotFound } from "../layout/useIsNotFound";
 import { getTitleInfo } from "./getTitleInfo";
 
 export default function SmoothScroll() {
   const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
+  const isNotFound = useIsNotFound();
+  const isOpen = useIsOpen();
   const wrapperRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-  const hotkeysEnabled = !isMobile && !prefersReducedMotion;
+  // Les raccourcis écoutent tout le document, même sous l'écran de chargement.
+  const hotkeysEnabled = isOpen && !isMobile && !prefersReducedMotion;
   const titleRafRef = useRef<number | null>(null);
   const lastTitleRef = useRef("");
   const lastScrollTopRef = useRef(0);
@@ -30,6 +35,7 @@ export default function SmoothScroll() {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return;
     const container = document.getElementById("content");
     if (!container) return;
 
@@ -70,7 +76,7 @@ export default function SmoothScroll() {
         }
       }
 
-      const pageTitle = getTitleInfo(pathname);
+      const pageTitle = getTitleInfo(isNotFound ? "/404" : pathname);
       const baseTitle = pageTitle ? `Alexis Germain | ${pageTitle}` : "Alexis Germain";
       const progressLabel =
         percent === 0
@@ -105,9 +111,10 @@ export default function SmoothScroll() {
       window.removeEventListener("resize", handleScroll);
       if (titleRafRef.current !== null) {
         window.cancelAnimationFrame(titleRafRef.current);
+        titleRafRef.current = null;
       }
     };
-  }, [pathname]);
+  }, [pathname, isOpen, isNotFound]);
 
   useHotkeys(
     "arrowdown",
