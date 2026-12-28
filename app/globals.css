@@ -284,6 +284,13 @@ body,
   animation: none;
 }
 
+/* Arrivée sur une section (#projets) : le cadre a tout de suite sa taille, sinon
+   le navigateur viserait à côté. */
+[data-anchor] .frame-open,
+html:not([data-js]):has(:target) .frame-open {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .frame-open,
   .vignette-sweep,

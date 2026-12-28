@@ -82,7 +82,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
-        {/* Avant le premier affichage : thème, première visite et langue. */}
+        {/* Avant le premier affichage : thème, première visite, ancre et langue. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -103,6 +103,7 @@ export default function RootLayout({
                   if (localStorage.getItem('locale') === 'en') root.dataset.pendingLocale = 'en';
                 } catch (e) {}
                 if (!hasVisited) root.dataset.loading = '';
+                if (location.hash) root.dataset.anchor = '';
                 // Un fichier perdu en route : la page se lit comme sans JavaScript.
                 addEventListener('error', function(event) {
                   if (event.target.tagName !== 'SCRIPT' || root.dataset.js === 'ready') return;
