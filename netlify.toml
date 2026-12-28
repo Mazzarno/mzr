@@ -5,5 +5,14 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Fichiers statiques seulement. Pages : mêmes valeurs dans next.config.ts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
 [dev]
   command = "npm run dev"
