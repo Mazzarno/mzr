@@ -29,15 +29,10 @@ const Noise: React.FC<NoiseProps> = ({
     let frame = 0;
     let animationId: number | null = null;
 
-    const resize = () => {
-      if (!canvas) return;
-      const width = Math.max(1, Math.round(patternSize * patternScaleX));
-      const height = Math.max(1, Math.round(patternSize * patternScaleY));
-      canvas.width = width;
-      canvas.height = height;
-      canvas.style.width = "100vw";
-      canvas.style.height = "100vh";
-    };
+    // Taille fixe, étirée à la fenêtre par le CSS : rien à refaire quand elle
+    // change. Redonner sa taille à la toile effacerait le grain.
+    canvas.width = Math.max(1, Math.round(patternSize * patternScaleX));
+    canvas.height = Math.max(1, Math.round(patternSize * patternScaleY));
 
     const drawGrain = () => {
       const { width, height } = canvas;
@@ -66,8 +61,6 @@ const Noise: React.FC<NoiseProps> = ({
       animationId = window.requestAnimationFrame(loop);
     };
 
-    window.addEventListener("resize", resize);
-    resize();
     drawGrain();
 
     if (!prefersReducedMotion) {
@@ -75,7 +68,6 @@ const Noise: React.FC<NoiseProps> = ({
     }
 
     return () => {
-      window.removeEventListener("resize", resize);
       if (animationId) {
         window.cancelAnimationFrame(animationId);
       }
