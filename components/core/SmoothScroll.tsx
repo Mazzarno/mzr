@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useReducedMotion } from "framer-motion";
 import { useIsOpen } from "../layout/OpeningContext";
+import { useIsNotFound } from "../layout/useIsNotFound";
 import { getTitleInfo } from "./getTitleInfo";
 
 export default function SmoothScroll() {
   const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
+  const isNotFound = useIsNotFound();
   const isOpen = useIsOpen();
   const wrapperRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
@@ -73,7 +75,7 @@ export default function SmoothScroll() {
         }
       }
 
-      const pageTitle = getTitleInfo(pathname);
+      const pageTitle = getTitleInfo(isNotFound ? "/404" : pathname);
       const baseTitle = pageTitle ? `Alexis Germain | ${pageTitle}` : "Alexis Germain";
       const progressLabel =
         percent === 0
@@ -110,7 +112,7 @@ export default function SmoothScroll() {
         window.cancelAnimationFrame(titleRafRef.current);
       }
     };
-  }, [pathname, isOpen]);
+  }, [pathname, isOpen, isNotFound]);
 
   useHotkeys(
     "arrowdown",

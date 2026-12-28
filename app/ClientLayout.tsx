@@ -11,6 +11,7 @@ import Navigation from "../components/layout/Navigation";
 import { OpeningContext } from "../components/layout/OpeningContext";
 import Scene from "../components/layout/Scene";
 import Toolbar from "../components/layout/Toolbar";
+import { useIsNotFound } from "../components/layout/useIsNotFound";
 import { useOpening } from "../components/layout/useOpening";
 import Cursor from "../components/shared/Cursor";
 import Noise from "../components/shared/Noise";
@@ -21,7 +22,9 @@ const FaviconUpdater = dynamic(() => import("../components/core/FaviconUpdater")
 });
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
-  const { phase, open } = useOpening(true);
+  // La page 404 s'affiche sans écran de chargement ni 3D.
+  const isNotFound = useIsNotFound();
+  const { phase, open } = useOpening(!isNotFound);
   const isOpen = phase === "open";
   const [isReduced, setIsReduced] = useState(false);
 
@@ -34,11 +37,13 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
         </>
       )}
       {/* Avant le cadre dans la page : le CSS s'appuie sur cet ordre. */}
-      {!isOpen && <Loading isRunning={phase === "loading"} onLoadComplete={open} />}
+      {!isOpen && !isNotFound && (
+        <Loading isRunning={phase === "loading"} onLoadComplete={open} />
+      )}
       <Frame
         isReduced={isReduced}
         isInert={phase === "loading"}
-        background={<Scene />}
+        background={!isNotFound && <Scene />}
       >
         <div className="w-full h-full overflow-auto scrollbar-hide">
           <Transition>
