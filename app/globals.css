@@ -283,6 +283,12 @@ body,
 [data-loading] .loading-screen ~ .site * {
   animation: none;
 }
+/* Tab et les touches de défilement n'y entrent pas. Dès que le JavaScript est
+   prêt, inert prend le relais (Frame) : cachée jusqu'à l'ouverture, la page
+   n'aurait plus de LCP mesurable. */
+[data-loading]:not([data-js="ready"]) .loading-screen ~ .site {
+  visibility: hidden;
+}
 
 /* Arrivée sur une section (#projets) : le cadre a tout de suite sa taille, sinon
    le navigateur viserait à côté. */

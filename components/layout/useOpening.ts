@@ -16,12 +16,16 @@ export function useOpening(hasLoadingScreen: boolean) {
   }, []);
 
   useEffect(() => {
-    const { dataset } = document.documentElement;
-    dataset.js = "ready";
     // Attribut posé à la première visite par le script de app/layout.tsx.
-    if (hasLoadingScreen && "loading" in dataset) setPhase("loading");
+    const isLoading = "loading" in document.documentElement.dataset;
+    if (hasLoadingScreen && isLoading) setPhase("loading");
     else open();
   }, [hasLoadingScreen, open]);
+
+  // Une fois la phase affichée, donc après la pose de inert.
+  useEffect(() => {
+    if (phase !== "served") document.documentElement.dataset.js = "ready";
+  }, [phase]);
 
   // La visite n'est retenue qu'après un clic : rien n'est écrit sans action.
   useEffect(() => {
