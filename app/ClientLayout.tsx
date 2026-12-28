@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import Background from "../components/background";
 import Loading from "../components/core/Loading";
 import SmoothScroll from "../components/core/SmoothScroll";
 import Transition from "../components/core/Transition";
@@ -10,6 +9,7 @@ import Footer from "../components/layout/Footer";
 import Frame from "../components/layout/Frame";
 import Navigation from "../components/layout/Navigation";
 import { OpeningContext } from "../components/layout/OpeningContext";
+import Scene from "../components/layout/Scene";
 import Toolbar from "../components/layout/Toolbar";
 import { useOpening } from "../components/layout/useOpening";
 import Cursor from "../components/shared/Cursor";
@@ -38,7 +38,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
       <Frame
         isReduced={isReduced}
         isInert={phase === "loading"}
-        background={isOpen && <Background />}
+        background={<Scene />}
       >
         <div className="w-full h-full overflow-auto scrollbar-hide">
           <Transition>

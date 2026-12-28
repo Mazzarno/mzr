@@ -1,6 +1,5 @@
 "use client";
 import React, {
-  Component,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -19,22 +18,6 @@ import { useTheme } from "next-themes";
 // Changer de nom à chaque nouvelle version du fichier.
 const LIGHTING_FILE = "/3d/potsdamer-platz-128x64-v1.hdr";
 
-// Le fond est un décor : s'il échoue, il disparaît et la page reste.
-class BackgroundBoundary extends Component<
-  { children: React.ReactNode },
-  { hasFailed: boolean }
-> {
-  state = { hasFailed: false };
-
-  static getDerivedStateFromError() {
-    return { hasFailed: true };
-  }
-
-  render() {
-    return this.state.hasFailed ? null : this.props.children;
-  }
-}
-
 function hasWebGL() {
   try {
     const context = document.createElement("canvas").getContext("webgl2");
@@ -46,14 +29,6 @@ function hasWebGL() {
 }
 
 export default function Background() {
-  return (
-    <BackgroundBoundary>
-      <Scene />
-    </BackgroundBoundary>
-  );
-}
-
-function Scene() {
   const { theme, resolvedTheme } = useTheme();
   const currentTheme = theme === "system" ? resolvedTheme : theme;
   const [isMobile, setIsMobile] = useState(false);
