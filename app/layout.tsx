@@ -104,13 +104,18 @@ export default function RootLayout({
                 } catch (e) {}
                 if (!hasVisited) root.dataset.loading = '';
                 if (location.hash) root.dataset.anchor = '';
-                // Un fichier perdu en route : la page se lit comme sans JavaScript.
-                addEventListener('error', function(event) {
-                  if (event.target.tagName !== 'SCRIPT' || root.dataset.js === 'ready') return;
+                // JavaScript perdu, en erreur ou trop lent : la page se lit sans lui.
+                function showServedPage() {
+                  if (root.dataset.js === 'ready') return;
                   delete root.dataset.js;
                   delete root.dataset.loading;
                   delete root.dataset.pendingLocale;
+                }
+                addEventListener('error', function(event) {
+                  if (event.target.tagName === 'SCRIPT') showServedPage();
                 }, true);
+                // Une 3G rapide est prête en 4 s.
+                setTimeout(showServedPage, 5000);
               })();
             `,
           }}

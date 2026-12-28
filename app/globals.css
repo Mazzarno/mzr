@@ -307,15 +307,9 @@ html:not([data-js]):has(:target) .frame-open {
 }
 
 /* Visiteur en anglais : la page servie est en français. Son texte reste caché
-   jusqu'à la traduction, 4 s au plus. */
-@keyframes show-after-delay {
-  to {
-    visibility: visible;
-  }
-}
+   jusqu'à la traduction, 5 s au plus (script de app/layout.tsx). */
 [data-pending-locale] .localized {
   visibility: hidden;
-  animation: show-after-delay 0s 4s forwards;
 }
 
 /* Sans JavaScript, ou s'il ne charge pas : tout le contenu se lit. */
