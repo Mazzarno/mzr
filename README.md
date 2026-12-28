@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio d'Alexis Germain
 
-## Getting Started
+Le code de [alexis-germain.fr](https://alexis-germain.fr) : une page en français et en anglais, avec un fond 3D.
+Next.js 15, React 19, Tailwind CSS 4, Three.js. Hébergement chez Netlify.
 
-First, run the development server:
+## Installer
+
+Il faut Node 24 (voir `.nvmrc`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Lancer
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev -- -H 127.0.0.1
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Le site répond sur <http://localhost:3000>. Sans `-H 127.0.0.1`, il est aussi visible sur le réseau local.
 
-## Learn More
+Les textes sont dans `locales/fr.json` et `locales/en.json`. Une clé ajoutée dans l'un doit l'être dans l'autre.
 
-To learn more about Next.js, take a look at the following resources:
+## Tester
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm test` lance trois tests Playwright sur le site construit par `npm run build`, port 3410 :
 
-## Deploy on Vercel
+- l'accueil en français et en anglais ;
+- le contact : lien vers l'adresse e-mail, copie de l'adresse, échec de copie annoncé ;
+- l'affichage quand le navigateur bloque son stockage.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Pour utiliser un Chromium déjà présent, donner son chemin dans la variable `CHROMIUM_PATH`.
+GitHub Actions lance ces mêmes contrôles sur chaque demande de fusion et sur `main`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Déployer
+
+Netlify construit le site avec les réglages de `netlify.toml` : une version de test par demande de fusion, la version en ligne depuis `main`.
+
+Les en-têtes de protection sont dans `next.config.ts` pour les pages et dans `netlify.toml` pour les fichiers statiques. Garder les mêmes valeurs dans les deux.
+
+## Revenir en arrière
+
+1. Dans Netlify, ouvrir **Deploys**, choisir le dernier déploiement sain, puis **Publish deploy**. L'ancienne version revient en ligne aussitôt.
+2. Annuler le changement dans Git avec `git revert <commit>`, par une demande de fusion. Sans cela, le prochain envoi sur `main` remet la version en panne en ligne.

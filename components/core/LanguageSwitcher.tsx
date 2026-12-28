@@ -7,11 +7,7 @@ const LanguageSwitcher = memo(function LanguageSwitcher() {
   const { locale, setLocale } = useLanguage();
 
   const toggleLanguage = useCallback(() => {
-    const newLocale = locale === "fr" ? "en" : "fr";
-    setLocale(newLocale);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("locale", newLocale);
-    }
+    setLocale(locale === "fr" ? "en" : "fr");
   }, [locale, setLocale]);
 
   return (
