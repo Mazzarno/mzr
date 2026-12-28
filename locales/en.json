@@ -1,21 +1,15 @@
 {
   "home": {
-    "ctaText": "Contact me to discuss your project or ideas.",
-    "ctaTitle": "Ready to collaborate?",
     "heroTitle": "Hello, I'm Alexis.",
     "phrases": {
-      "0": "I build websites that make the difference.",
-      "1": "Interfaces that captivate your users.",
-      "2": "Modern animations that bring your brand to life.",
-      "3": "Fast, fluid, and Google-optimized websites.",
-      "4": "A freelance partner who listens and delivers.",
-      "5": "Turning your ideas into impactful digital experiences.",
-      "6": "Boost your online presence with a site that stands out.",
-      "7": "Websites designed to convert."
+      "0": "I build modern websites.",
+      "1": "I animate interfaces with GSAP and Framer Motion.",
+      "2": "I create interactive 3D scenes with Three.js.",
+      "3": "I build with Vue, Nuxt, React and Next.js."
     },
     "about": {
       "title": "About",
-      "text": "I’m <strong>Alexis Germain</strong>, a freelance web developer specialized in building modern and immersive websites. With expertise in <strong>Vue/Nuxt</strong> and <strong>React/Next</strong>, I design fast and high-performance interfaces. I bring projects to life with smooth animations using <strong>Framer Motion & GSAP</strong>, interactive 3D with <strong>Three.js</strong>, and a strong attention to detail — delivering unique experiences that make brands stand out."
+      "text": "I’m <strong>Alexis Germain</strong>, a web developer. I build interfaces with <strong>Vue/Nuxt</strong> and <strong>React/Next</strong>, animations with <strong>Framer Motion</strong> and <strong>GSAP</strong>, and interactive 3D scenes with <strong>Three.js</strong>. This site shows them in action."
     },
     "skills": {
       "title": "Skills",
@@ -38,10 +32,6 @@
     },
     "experience": {
       "title": "Experience",
-      "freelance": {
-        "title": "Freelance Web Developer",
-        "description": "Design and development of modern showcase websites, custom integrations with React / Vue, performance optimization, SEO improvements, client training, and ongoing support & maintenance."
-      },
       "asus": {
         "title": "Webmaster – ASUS France",
         "description": "Coordination between European and Taiwanese teams, marketing campaign support, multilingual web integration and localization, website content updates, and UX consistency across regions."
@@ -61,7 +51,6 @@
     "viewProject": "View my projects",
     "allProjects": "All projects",
     "technologies": "Technologies",
-    "client": "Client",
     "duration": "Duration",
     "role": "Role",
     "viewLive": "View Live",
@@ -71,17 +60,17 @@
     "projectsData": {
       "pba": {
         "title": "Asus - Pro Business Alliance",
-        "description": "Showcase site for the ASUS Pro Business range. Modern interface with smooth animations and a responsive design to highlight professional products.",
+        "description": "Showcase site for the ASUS Pro Business range. Modern interface with smooth animations and a responsive design.",
         "headerTitle": "Asus - PBA"
       },
       "maximecaro": {
         "title": "Maxime Caro - Portfolio",
-        "description": "Creative portfolio for an audiovisual artist. Immersive design with media galleries and custom animations for a unique user experience.",
+        "description": "Creative portfolio for an audiovisual artist. Immersive design with media galleries and custom animations.",
         "headerTitle": "Maxime Caro"
       },
       "asuszen": {
         "title": "Asus - Zenphone 10",
-        "description": "Product landing page for the Zenphone 10 launch. Interactive 3D animations and scroll-based storytelling to highlight the smartphone's features.",
+        "description": "Page dedicated to the Zenphone 10. Interactive 3D animations and scroll-based storytelling to present the smartphone's features.",
         "headerTitle": "Asus - Zenphone 10"
       },
       "barbincps": {
@@ -97,9 +86,9 @@
     }
   },
   "contact": {
-    "title": "CONTACT",
+    "title": "Contact",
+    "text": "A question or a comment? Write to me.",
     "letsChat": "Let's Chat",
-    "collaborate": "Collaboration",
     "contactMe": "Contact me",
     "name": "Name",
     "email": "Email",
@@ -115,10 +104,8 @@
     "social": "Social",
     "follow": "Follow Me",
     "required": "Required field",
-    "project": "New project",
     "question": "General question",
-    "other": "Other",
-    "open": "I'm always open to discussing new projects, creative ideas, or opportunities to collaborate."
+    "other": "Other"
   },
   "notFound": {
     "title": "404",
@@ -128,19 +115,67 @@
     "goHome": "Go Home",
     "sorry": "Sorry, the page you are looking for does not exist."
   },
-  "experience": {
-    "title": "Experience",
-    "freelance": {
-      "title": "Freelance Web Developer",
-      "description": "Design and development of modern showcase websites, custom integrations with React / Vue, performance optimization, SEO improvements, client training, and ongoing support & maintenance."
+  "legal": {
+    "updated": "Last updated: 28 December 2026",
+    "home": "Back to home",
+    "links": "Legal information",
+    "notice": {
+      "title": "Legal notice",
+      "editor": {
+        "title": "Publisher",
+        "text": "This personal, non-professional site is published by Alexis Germain.",
+        "email": "Email: <email></email>"
+      },
+      "host": {
+        "title": "Host",
+        "address": "101 2nd Street, San Francisco, CA 94105, United States",
+        "phone": "Phone: +1 415 323 3482",
+        "source": "Contact details published by Netlify in its <terms>terms of use</terms> and <agreement>subscription agreement</agreement>."
+      },
+      "data": {
+        "title": "Personal data",
+        "text": "The <privacy>Privacy</privacy> page describes the data processed and your rights."
+      }
     },
-    "asus": {
-      "title": "Webmaster – ASUS France",
-      "description": "Coordination between European and Taiwanese teams, marketing campaign support, multilingual web integration and localization, website content updates, and UX consistency across regions."
-    },
-    "mgs": {
-      "title": "Junior Web Developer – MGS Informatique",
-      "description": "Development and maintenance of corporate websites, bug fixing and technical support and implementation of new features."
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Alexis Germain is responsible for the data described here. The site has no form, no account and no analytics tool. It sets no cookies.",
+      "details": {
+        "data": "Data",
+        "purpose": "Purpose",
+        "recipient": "Recipients",
+        "duration": "Retention"
+      },
+      "emails": {
+        "title": "The emails you send",
+        "data": "Your address, your name if it appears, and the content of your message.",
+        "purpose": "Reading your message and replying to it. Legal basis: legitimate interest.",
+        "recipient": "Alexis Germain. Messages go through the servers of OVHcloud, which hosts the mailbox.",
+        "duration": "For the length of the exchange, or less if you ask for them to be deleted."
+      },
+      "logs": {
+        "title": "The host’s logs",
+        "data": "Your IP address, browser, device, and the date and technical details of each request.",
+        "purpose": "Running the site and protecting it. Legal basis: legitimate interest.",
+        "recipient": "Netlify, in the United States. Netlify states that it is certified under the EU-U.S. Data Privacy Framework.",
+        "duration": "Access logs: 30 days online, then up to 13 months in archive. Security logs: 365 days online, then up to 6 years in archive.",
+        "source": "Source: <dpa>Netlify’s data processing agreement</dpa>."
+      },
+      "storage": {
+        "title": "What your browser keeps",
+        "text": "The site saves three pieces of information in your browser, only after an action on your part. They never leave it.",
+        "items": {
+          "locale": "locale: the language you chose.",
+          "theme": "theme: the light or dark theme you chose.",
+          "hasVisited": "hasVisited: your first visit, saved on the first click so the loading screen no longer appears."
+        },
+        "duration": "They stay in place until you clear the site’s data in your browser."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can ask to access your data, correct it, delete it or limit its use. You can also object to its processing.",
+        "contact": "Write to <email></email>. If the answer does not suit you, you can <cnil>file a complaint with the CNIL</cnil>, the French data protection authority."
+      }
     }
   }
 }

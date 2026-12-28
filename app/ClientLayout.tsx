@@ -24,7 +24,6 @@ import {
   useMotionValue,
   useDragControls,
   animate,
-  useReducedMotion,
   type DragControls,
   type Variants,
 } from "framer-motion";
@@ -38,15 +37,11 @@ import Transition from "../components/core/Transition";
 import SmoothScroll from "../components/core/SmoothScroll";
 import Noise from "../components/shared/Noise";
 import ScrollProgress from "../components/shared/ScrollProgress";
+import Cursor from "../components/shared/Cursor";
 
 interface ClientLayoutProps {
   children: React.ReactNode;
 }
-
-const AnimatedCursor = dynamic(() => import("react-animated-cursor"), {
-  ssr: false,
-  loading: () => <div className="cursor" />,
-});
 
 const FaviconUpdater = dynamic(() => import("../components/core/FaviconUpdater"), {
   ssr: false,
@@ -334,7 +329,6 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
   const isInitialRender = useRef(true);
   const [isMobile, setIsMobile] = useState(false);
   const [shapesReady, setShapesReady] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
 
   const handleShapesReady = () => {
     setShapesReady(true);
@@ -375,57 +369,35 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
     };
   }, []);
 
+  // La visite n'est retenue qu'après un clic : rien n'est écrit sans action.
+  useEffect(() => {
+    if (showLoader) return;
+    const rememberVisit = () => {
+      try {
+        window.localStorage.setItem("hasVisited", "true");
+      } catch {
+        // Stockage bloqué : l'écran de chargement reviendra.
+      }
+    };
+    const options = { capture: true, once: true };
+    window.addEventListener("click", rememberVisit, options);
+    return () => window.removeEventListener("click", rememberVisit, options);
+  }, [showLoader]);
+
   const dragControls = useDragControls();
 
   if (showLoader) {
     return (
       <Loading
         duration={2}
-        onLoadComplete={() => {
-          try {
-            if (typeof window !== "undefined") {
-              window.localStorage.setItem("hasVisited", "true");
-            }
-          } catch { }
-          setShowLoader(false);
-        }}
+        onLoadComplete={() => setShowLoader(false)}
       />
     );
   }
   return (
     <>
       <FaviconUpdater />
-      {!isMobile && !prefersReducedMotion && (
-        <AnimatedCursor
-          innerSize={4}
-          outerSize={30}
-          innerScale={1.5}
-          outerScale={1.5}
-          outerAlpha={0}
-          innerStyle={{
-            backgroundColor: "var(--color-base-content)",
-          }}
-          outerStyle={{
-            border: "1px solid var(--color-base-content)",
-          }}
-          trailingSpeed={10}
-          clickables={[
-            "a",
-            "img",
-            "button",
-            ".link",
-            'input[type="text"]',
-            'input[type="email"]',
-            'input[type="number"]',
-            'input[type="submit"]',
-            'input[type="image"]',
-            "label[for]",
-            "select",
-            "textarea",
-            ".cursor-grab",
-          ]}
-        />
-      )}
+      <Cursor />
       <div
         className="flex items-center justify-center min-h-[100dvh] bg-gradient-to-bl from-content-200 to-content-100"
         ref={constraintsRef}
