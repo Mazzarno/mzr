@@ -1,14 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, Suspense, useState, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
-import {
-  EffectComposer,
-  ChromaticAberration,
-  Noise,
-  Vignette,
-} from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
-import { Vector2 } from "three";
+import Effects from "./Effects";
 import ModelShapes from "./ModelShapes";
 import { Environment } from "@react-three/drei";
 import { useMotionValue, useSpring, useScroll, useReducedMotion } from "framer-motion";
@@ -132,10 +125,9 @@ export default function Background({ onShapesReady }: BackgroundProps) {
     }
   }, [isMobile, mouse.x, mouse.y, prefersReducedMotion]);
 
-  const chromaticOffset = useMemo(() => new Vector2(0.0005, 0.0005), []);
-
   const enableEffects = !prefersReducedMotion && !isMobile;
-  const dpr = prefersReducedMotion || isMobile ? 1 : 2;
+  // Suit la densité de l'écran, sans dépasser 1,5.
+  const dpr: [number, number] = enableEffects ? [1, 1.5] : [1, 1];
 
   return (
     <Canvas
@@ -152,26 +144,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       }}
     >
       <Suspense fallback={null}>
-        {enableEffects && (
-          <EffectComposer enableNormalPass={false} multisampling={0}>
-            <ChromaticAberration
-              blendFunction={BlendFunction.NORMAL}
-              offset={chromaticOffset}
-              radialModulation={false}
-              modulationOffset={0}
-            />
-            <Noise
-              premultiply
-              blendFunction={BlendFunction.SOFT_LIGHT}
-              opacity={0.015}
-            />
-            <Vignette
-              offset={0.5}
-              darkness={0.3}
-              blendFunction={BlendFunction.NORMAL}
-            />
-          </EffectComposer>
-        )}
+        {enableEffects && <Effects />}
         <ModelShapes
           mouse={smoothMouse}
           currentTheme={currentTheme}
