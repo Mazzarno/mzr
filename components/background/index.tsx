@@ -1,5 +1,13 @@
 "use client";
-import React, { useEffect, useMemo, Suspense, useState, useRef } from "react";
+import React, {
+  Component,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  Suspense,
+  useState,
+  useRef,
+} from "react";
 import { Canvas } from "@react-three/fiber";
 import Effects from "./Effects";
 import ModelShapes from "./ModelShapes";
@@ -15,10 +23,45 @@ interface BackgroundProps {
   onShapesReady?: () => void;
 }
 
-export default function Background({ onShapesReady }: BackgroundProps) {
+// Le fond est un décor : s'il échoue, il disparaît et la page reste.
+class BackgroundBoundary extends Component<
+  { children: React.ReactNode },
+  { hasFailed: boolean }
+> {
+  state = { hasFailed: false };
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+
+  render() {
+    return this.state.hasFailed ? null : this.props.children;
+  }
+}
+
+function hasWebGL() {
+  try {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return context !== null;
+  } catch {
+    return false;
+  }
+}
+
+export default function Background(props: BackgroundProps) {
+  return (
+    <BackgroundBoundary>
+      <Scene {...props} />
+    </BackgroundBoundary>
+  );
+}
+
+function Scene({ onShapesReady }: BackgroundProps) {
   const { theme, resolvedTheme } = useTheme();
   const currentTheme = theme === "system" ? resolvedTheme : theme;
   const [isMobile, setIsMobile] = useState(false);
+  const [canRender, setCanRender] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const frameCount = useRef(0);
 
@@ -29,7 +72,8 @@ export default function Background({ onShapesReady }: BackgroundProps) {
     damping: 30,
   });
 
-  useEffect(() => {
+  // Avant la première image affichée, pour monter la scène avec le contenu.
+  useLayoutEffect(() => {
     const checkMobile = () => {
       const isMobileDevice =
         /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
@@ -37,6 +81,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       setIsMobile(isMobileDevice);
     };
     checkMobile();
+    setCanRender(hasWebGL());
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
@@ -129,6 +174,8 @@ export default function Background({ onShapesReady }: BackgroundProps) {
   // Suit la densité de l'écran, sans dépasser 1,5.
   const dpr: [number, number] = enableEffects ? [1, 1.5] : [1, 1];
 
+  if (!canRender) return null;
+
   return (
     <Canvas
       orthographic
@@ -136,7 +183,7 @@ export default function Background({ onShapesReady }: BackgroundProps) {
       frameloop={prefersReducedMotion ? "demand" : "always"}
       dpr={dpr}
       gl={{
-        antialias: !prefersReducedMotion && !isMobile,
+        antialias: !prefersReducedMotion,
         powerPreference: prefersReducedMotion || isMobile ? "low-power" : "high-performance",
         stencil: false,
         depth: true,
