@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import Loading from "../components/core/Loading";
 import SmoothScroll from "../components/core/SmoothScroll";
 import Transition from "../components/core/Transition";
@@ -17,10 +16,6 @@ import Cursor from "../components/shared/Cursor";
 import Noise from "../components/shared/Noise";
 import ScrollProgress from "../components/shared/ScrollProgress";
 
-const FaviconUpdater = dynamic(() => import("../components/core/FaviconUpdater"), {
-  ssr: false,
-});
-
 export default function ClientLayout({ children }: { children: ReactNode }) {
   // La page 404 s'affiche sans écran de chargement ni 3D.
   const isNotFound = useIsNotFound();
@@ -30,12 +25,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
 
   return (
     <OpeningContext.Provider value={isOpen}>
-      {isOpen && (
-        <>
-          <FaviconUpdater />
-          <Cursor />
-        </>
-      )}
+      {isOpen && <Cursor />}
       {/* Avant le cadre dans la page : le CSS s'appuie sur cet ordre. */}
       {!isOpen && !isNotFound && (
         <Loading isRunning={phase === "loading"} onLoadComplete={open} />

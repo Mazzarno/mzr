@@ -82,7 +82,12 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
-        {/* Avant le premier affichage : thème, première visite, ancre et langue. */}
+        {/* Sans JavaScript seulement. Sinon le script crée la seule icône : React
+            en ajouterait une autre s'il retrouvait la sienne modifiée. */}
+        <noscript>
+          <link rel="icon" href="/icon-light.png" type="image/png" sizes="192x192" />
+        </noscript>
+        {/* Avant le premier affichage : thème, icône, première visite, ancre et langue. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -114,6 +119,29 @@ export default function RootLayout({
                 addEventListener('error', function(event) {
                   if (event.target.tagName === 'SCRIPT') showServedPage();
                 }, true);
+                // Icône de l'onglet et barre du navigateur : elles suivent le thème du
+                // site, quel que soit ce qui le change.
+                var icon = document.createElement('link');
+                icon.rel = 'icon';
+                icon.type = 'image/png';
+                icon.sizes = '192x192';
+                var bar = document.createElement('meta');
+                bar.name = 'theme-color';
+                function followTheme() {
+                  var isDark = root.dataset.theme === 'dark';
+                  var href = isDark ? '/icon-dark.png' : '/icon-light.png';
+                  if (icon.getAttribute('href') !== href) {
+                    icon.href = href;
+                    // Couleur du cadre : --color-neutral, globals.css.
+                    bar.content = isDark ? '#3d3d3d' : '#ffffff';
+                  }
+                  // React vide l'en-tête s'il redessine la page après une erreur.
+                  if (!icon.isConnected) document.head.append(icon, bar);
+                }
+                followTheme();
+                var themeObserver = new MutationObserver(followTheme);
+                themeObserver.observe(root, { attributeFilter: ['data-theme'] });
+                themeObserver.observe(document.head, { childList: true });
                 // Une 3G rapide est prête en 4 s.
                 setTimeout(showServedPage, 5000);
               })();
