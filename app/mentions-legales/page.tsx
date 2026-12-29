@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Mentions légales | Alexis Germain",
   description:
     "Éditeur et hébergeur du site personnel d’Alexis Germain, développeur web.",
-  alternates: { canonical: "https://alexis-germain.fr/mentions-legales" },
+  alternates: { canonical: "/mentions-legales" },
 };
 
 export default function LegalNoticePage() {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import Loading from "../components/core/Loading";
 import SmoothScroll from "../components/core/SmoothScroll";
+import TabTitle from "../components/core/TabTitle";
 import Transition from "../components/core/Transition";
 import Footer from "../components/layout/Footer";
 import Frame from "../components/layout/Frame";
@@ -17,9 +17,12 @@ import Cursor from "../components/shared/Cursor";
 import Noise from "../components/shared/Noise";
 import ScrollProgress from "../components/shared/ScrollProgress";
 
-const FaviconUpdater = dynamic(() => import("../components/core/FaviconUpdater"), {
-  ssr: false,
-});
+// À garder entre la balise et {children}. Tant que le fichier d'app/error.tsx
+// n'est pas arrivé, la page est en attente ; directement dans une balise, React
+// reprend alors au mauvais endroit, lève l'erreur 418 et redessine tout le site.
+function PageContent({ children }: { children: ReactNode }) {
+  return children;
+}
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
   // La page 404 s'affiche sans écran de chargement ni 3D.
@@ -30,12 +33,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
 
   return (
     <OpeningContext.Provider value={isOpen}>
-      {isOpen && (
-        <>
-          <FaviconUpdater />
-          <Cursor />
-        </>
-      )}
+      {isOpen && <Cursor />}
       {/* Avant le cadre dans la page : le CSS s'appuie sur cet ordre. */}
       {!isOpen && !isNotFound && (
         <Loading isRunning={phase === "loading"} onLoadComplete={open} />
@@ -58,10 +56,13 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
               tabIndex={0}
             >
               <SmoothScroll />
+              <TabTitle />
               <div className="lenis-content">
                 <Noise />
                 <ScrollProgress />
-                <div>{children}</div>
+                <div>
+                  <PageContent>{children}</PageContent>
+                </div>
               </div>
             </div>
           </Transition>

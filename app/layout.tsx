@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { ThemeProvider } from "../components/core/ThemeProvider";
 import { LanguageProvider } from "../components/core/LanguageProvider";
+import { SITE_URL } from "../utils/site";
 import ClientLayout from "./ClientLayout";
 
 const dmSans = localFont({
@@ -69,9 +70,20 @@ const figTree = localFont({
   preload: true,
 });
 
+// Les pages reprennent l'image et ces réglages de partage, avec leur propre
+// titre et leur propre description.
 export const metadata: Metadata = {
-  title: "Alexis Germain",
-  description: "Alexis Germain - Web Developer",
+  metadataBase: new URL(SITE_URL),
+  title: "Alexis Germain, développeur web : interfaces animées et 3D",
+  description:
+    "Site personnel d’Alexis Germain, développeur web : projets, compétences et parcours. Interfaces animées et scènes 3D avec Vue, Nuxt, React et Three.js.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Alexis Germain",
+    url: "./",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -82,7 +94,12 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
-        {/* Avant le premier affichage : thème, première visite, ancre et langue. */}
+        {/* Sans JavaScript seulement. Sinon le script crée la seule icône : React
+            en ajouterait une autre s'il retrouvait la sienne modifiée. */}
+        <noscript>
+          <link rel="icon" href="/icon-light.png" type="image/png" sizes="192x192" />
+        </noscript>
+        {/* Avant le premier affichage : thème, icône, première visite, ancre et langue. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -102,6 +119,29 @@ export default function RootLayout({
                   hasVisited = localStorage.getItem('hasVisited') === 'true';
                   if (localStorage.getItem('locale') === 'en') root.dataset.pendingLocale = 'en';
                 } catch (e) {}
+                // Icône de l'onglet et barre du navigateur : elles suivent le thème du
+                // site, quel que soit ce qui le change.
+                var icon = document.createElement('link');
+                icon.rel = 'icon';
+                icon.type = 'image/png';
+                icon.sizes = '192x192';
+                var bar = document.createElement('meta');
+                bar.name = 'theme-color';
+                function followTheme() {
+                  var isDark = root.dataset.theme === 'dark';
+                  var href = isDark ? '/icon-dark.png' : '/icon-light.png';
+                  if (icon.getAttribute('href') !== href) {
+                    icon.href = href;
+                    // Couleur du cadre : --color-neutral, globals.css.
+                    bar.content = isDark ? '#3d3d3d' : '#ffffff';
+                  }
+                  // React vide l'en-tête s'il redessine la page après une erreur.
+                  if (!icon.isConnected) document.head.append(icon, bar);
+                }
+                followTheme();
+                var themeObserver = new MutationObserver(followTheme);
+                themeObserver.observe(root, { attributeFilter: ['data-theme'] });
+                themeObserver.observe(document.head, { childList: true });
                 if (!hasVisited) root.dataset.loading = '';
                 if (location.hash) root.dataset.anchor = '';
                 // JavaScript perdu, en erreur ou trop lent : la page se lit sans lui.

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Confidentialité | Alexis Germain",
   description:
     "E-mails reçus, journaux de l’hébergeur, informations gardées dans le navigateur et droits des visiteurs du site d’Alexis Germain.",
-  alternates: { canonical: "https://alexis-germain.fr/confidentialite" },
+  alternates: { canonical: "/confidentialite" },
 };
 
 export default function PrivacyPolicyPage() {
