@@ -17,6 +17,13 @@ import Cursor from "../components/shared/Cursor";
 import Noise from "../components/shared/Noise";
 import ScrollProgress from "../components/shared/ScrollProgress";
 
+// À garder entre la balise et {children}. Tant que le fichier d'app/error.tsx
+// n'est pas arrivé, la page est en attente ; directement dans une balise, React
+// reprend alors au mauvais endroit, lève l'erreur 418 et redessine tout le site.
+function PageContent({ children }: { children: ReactNode }) {
+  return children;
+}
+
 export default function ClientLayout({ children }: { children: ReactNode }) {
   // La page 404 s'affiche sans écran de chargement ni 3D.
   const isNotFound = useIsNotFound();
@@ -53,7 +60,9 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
               <div className="lenis-content">
                 <Noise />
                 <ScrollProgress />
-                <div>{children}</div>
+                <div>
+                  <PageContent>{children}</PageContent>
+                </div>
               </div>
             </div>
           </Transition>
