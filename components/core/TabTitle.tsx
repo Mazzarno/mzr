@@ -58,25 +58,28 @@ export default function TabTitle() {
   const { locale } = useLanguage();
   const t = useTranslations();
   const getPageLabel = usePageLabel();
-  const [hasActed, setHasActed] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const progressRef = useRef({ scrollTop: 0, step: "", emoji: "" });
+
+  const isActive = isOpen && hasStarted;
 
   // Google lit le titre de la page servie, avec le métier : il reste jusqu'au
   // premier geste, ou jusqu'à la traduction s'il faut l'afficher en anglais.
-  const isActive = isOpen && (hasActed || locale !== "fr");
-
+  // Une fois lancé, le titre animé le reste, même si la langue change encore.
   useEffect(() => {
-    if (hasActed) return;
-    const handleGesture = () => setHasActed(true);
+    if (hasStarted) return;
+    const start = () => setHasStarted(true);
+    if (locale !== "fr") {
+      start();
+      return;
+    }
     const options = { capture: true, passive: true };
-    GESTURES.forEach((name) =>
-      window.addEventListener(name, handleGesture, options)
-    );
+    GESTURES.forEach((name) => window.addEventListener(name, start, options));
     return () =>
       GESTURES.forEach((name) =>
-        window.removeEventListener(name, handleGesture, options)
+        window.removeEventListener(name, start, options)
       );
-  }, [hasActed]);
+  }, [hasStarted, locale]);
 
   useEffect(() => {
     const container = document.getElementById("content");
@@ -84,10 +87,14 @@ export default function TabTitle() {
 
     const progress = progressRef.current;
     let title = "";
+    let shownTitle = "";
     let frame = 0;
 
-    const showTitle = () => {
-      if (document.title !== title) document.title = title;
+    // Relu après l'écriture : le navigateur retire des espaces, et comparer avec
+    // le titre demandé ferait réécrire sans fin.
+    const writeTitle = () => {
+      document.title = title;
+      shownTitle = document.title;
     };
 
     const updateTitle = () => {
@@ -116,27 +123,41 @@ export default function TabTitle() {
       }
       const isEdge = step === "top" || step === "end";
       const position = isEdge ? t(`tab.${step}`) : `${percent}%`;
-      const place = `${label} ${position}`.toUpperCase();
+      // Page sans nom dans usePageLabel : la progression seule.
+      const place = (label ? `${label} ${position}` : position).toUpperCase();
       // Le nom à la fin : un onglet étroit ne montre que le début.
-      title = `${place} ${progress.emoji} | Alexis Germain`;
-      showTitle();
+      const nextTitle = `${place} ${progress.emoji} | Alexis Germain`;
+      if (nextTitle === title) return;
+      title = nextTitle;
+      writeTitle();
     };
 
     const scheduleUpdate = () => {
       if (!frame) frame = requestAnimationFrame(updateTitle);
     };
 
+    // La page change de hauteur (images, langue, taille de la fenêtre) et le
+    // navigateur décale le défilement : ce n'est pas un geste, la flèche reste.
+    const ignoreShift = () => {
+      progress.scrollTop = container.scrollTop;
+    };
+
+    ignoreShift();
     updateTitle();
     container.addEventListener("scroll", scheduleUpdate, { passive: true });
 
-    // La page change de hauteur : images, langue, taille de la fenêtre.
-    const sizeObserver = new ResizeObserver(scheduleUpdate);
+    const sizeObserver = new ResizeObserver(() => {
+      ignoreShift();
+      scheduleUpdate();
+    });
     sizeObserver.observe(container);
     for (const child of container.children) sizeObserver.observe(child);
 
     // Next.js remet le titre de la page après le premier affichage et après
     // chaque changement de page.
-    const titleObserver = new MutationObserver(showTitle);
+    const titleObserver = new MutationObserver(() => {
+      if (document.title !== shownTitle) writeTitle();
+    });
     titleObserver.observe(document.head, {
       childList: true,
       subtree: true,
